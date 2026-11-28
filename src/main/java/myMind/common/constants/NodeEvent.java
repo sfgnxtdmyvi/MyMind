@@ -1,6 +1,7 @@
 package myMind.common.constants;
 
 public enum NodeEvent {
+
     CLICK,
     JUMP,
 
@@ -11,4 +12,5 @@ public enum NodeEvent {
     ADJUST_Y,
 
     CHANGE,
+
 }

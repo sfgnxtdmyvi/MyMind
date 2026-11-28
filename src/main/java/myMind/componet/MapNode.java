@@ -206,7 +206,7 @@ public class MapNode extends StackPane {
         imageContainer.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
 
         addImageListener();
-        contentBox.getChildren().add(0, imageContainer);
+        contentBox.getChildren().addFirst(imageContainer);
     }
 
     //———————————————————————————————————————————监听器———————————————————————————————————————————
@@ -264,9 +264,9 @@ public class MapNode extends StackPane {
         });
 
         textArea.textProperty().addListener(
-                (obs, oldVal, newVal) -> onAction.accept(NodeEvent.CHANGE));
+                (_, _, _) -> onAction.accept(NodeEvent.CHANGE));
 
-        textArea.focusedProperty().addListener((obs, oldVal, newVal) -> {
+        textArea.focusedProperty().addListener((_, _, newVal) -> {
             if (!newVal) {
                 // 清除选区，恢复背景色
                 textArea.deselect();
@@ -296,13 +296,13 @@ public class MapNode extends StackPane {
                     addButtonL.setVisible(true);
                 }
             });
-            setOnMouseExited(e -> {
+            setOnMouseExited(_ -> {
                 addButtonR.setVisible(false);
                 addButtonL.setVisible(false);
             });
 
-            addButtonR.setOnAction(e -> onAction.accept(NodeEvent.ADD_BUTTON_R));
-            addButtonL.setOnAction(e -> onAction.accept(NodeEvent.ADD_BUTTON_L));
+            addButtonR.setOnAction(_ -> onAction.accept(NodeEvent.ADD_BUTTON_R));
+            addButtonL.setOnAction(_ -> onAction.accept(NodeEvent.ADD_BUTTON_L));
         } else {
             addButtonListen(pos);
         }
@@ -318,9 +318,9 @@ public class MapNode extends StackPane {
                     addButtonR.setVisible(true);
                 }
             });
-            setOnMouseExited(e -> addButtonR.setVisible(false));
+            setOnMouseExited(_ -> addButtonR.setVisible(false));
 
-            addButtonR.setOnAction(e -> onAction.accept(NodeEvent.ADD_BUTTON_R));
+            addButtonR.setOnAction(_ -> onAction.accept(NodeEvent.ADD_BUTTON_R));
         } else {
             setOnMouseMoved(e -> {
                 double midHeight = getBoundsInLocal().getHeight() / 2;
@@ -330,17 +330,17 @@ public class MapNode extends StackPane {
                     addButtonL.setVisible(true);
                 }
             });
-            setOnMouseExited(e -> addButtonL.setVisible(false));
+            setOnMouseExited(_ -> addButtonL.setVisible(false));
 
-            addButtonL.setOnAction(e -> onAction.accept(NodeEvent.ADD_BUTTON_L));
+            addButtonL.setOnAction(_ -> onAction.accept(NodeEvent.ADD_BUTTON_L));
         }
     }
 
     private void addImageListener() {
         // 鼠标移入时，显示边框
-        imageContainer.setOnMouseEntered(e -> imageContainer.getStyleClass().add("nodeImage"));
+        imageContainer.setOnMouseEntered(_ -> imageContainer.getStyleClass().add("nodeImage"));
 
-        imageContainer.setOnMouseExited(e -> {
+        imageContainer.setOnMouseExited(_ -> {
             if (!isResizing) {
                 imageContainer.getStyleClass().remove("nodeImage");
                 closeButton.setVisible(false);
@@ -363,7 +363,7 @@ public class MapNode extends StackPane {
             }
         });
 
-        closeButton.setOnAction(e -> {
+        closeButton.setOnAction(_ -> {
             imageView.setImage(null);
             imageContainer.setVisible(false);
             imageContainer.setManaged(false);
@@ -394,7 +394,7 @@ public class MapNode extends StackPane {
             }
         });
 
-        imageContainer.setOnMouseReleased(e -> {
+        imageContainer.setOnMouseReleased(_ -> {
             if (isResizing) {
                 isResizing = false;
                 imageView.setCursor(Cursor.DEFAULT);
@@ -408,12 +408,12 @@ public class MapNode extends StackPane {
     }
 
     public void addSizeListener() {
-        heightProperty().addListener((obs, oldVal, newVal) -> {
+        heightProperty().addListener((_, oldVal, newVal) -> {
             setSubjectTranslateY.accept(-(newVal.doubleValue() - oldVal.doubleValue()) * 0.5);
             onAction.accept(NodeEvent.ADJUST_Y);
         });
 
-        widthProperty().addListener((obs, oldVal, newVal) -> {
+        widthProperty().addListener((_, oldVal, newVal) -> {
             double newWidth = newVal.doubleValue();
             if (pos == PosConstants.LEFT) {
                 setLayoutX(getLayoutX() - (newWidth - oldVal.doubleValue()));
@@ -517,10 +517,10 @@ public class MapNode extends StackPane {
         return Math.max(getHeight(), getChildrenHeight(pos));
     }
 
-    public double getStartY(byte pos) {
+    public double getFirstY(byte pos) {
         List<MapNode> children = getChildren(pos);
         // 找到第一个可见的子节点
-        MapNode fistNode = children.get(0);
+        MapNode fistNode = children.getFirst();
         for (int i = 1; i < children.size() && !fistNode.isVisible(); i++) {
             fistNode = children.get(i);
         }
@@ -531,13 +531,13 @@ public class MapNode extends StackPane {
         }
         if (!fistNode.getChildren(pos).isEmpty()) {
             // 当前节点可能比子节节点的总高度更高
-            return Math.min(fistNode.getLayoutY(), fistNode.getStartY(pos));
+            return Math.min(fistNode.getLayoutY(), fistNode.getFirstY(pos));
         } else {
             return fistNode.getLayoutY();
         }
     }
 
-    public double getEndY(byte pos) {
+    public double getLastY(byte pos) {
         MapNode lastNode = getLastChild(pos);
         List<MapNode> children = getChildren(pos);
         for (int i = children.size() - 2; i >= 0 && !lastNode.isVisible(); i--) {
@@ -548,9 +548,35 @@ public class MapNode extends StackPane {
             return Integer.MIN_VALUE;
         }
         if (!lastNode.getChildren(pos).isEmpty()) {
-            return Math.max(selfEndY, lastNode.getEndY(pos));
+            return Math.max(selfEndY, lastNode.getLastY(pos));
         } else {
             return selfEndY;
+        }
+    }
+
+    public double getMidY() {
+        return getLayoutY() + getHeight() / 2;
+    }
+
+    public double getStartX(double offset) {
+        if (pos == PosConstants.LEFT) {
+            return getLayoutX() + offset;
+        } else {
+            return getLayoutX() + getWidth() - offset;
+        }
+    }
+
+    /**
+     * 子节点中间的点
+     * ———————     ———————
+     * | 左节点 •   • 右节点 |
+     * ———————     ———————
+     */
+    public double getEndX() {
+        if (pos == PosConstants.LEFT) {
+            return getLayoutX() + getWidth();
+        } else {
+            return getLayoutX();
         }
     }
 
@@ -566,7 +592,7 @@ public class MapNode extends StackPane {
 
     public MapNode getLastChild(byte pos) {
         List<MapNode> children = getChildren(pos);
-        return children.get(children.size() - 1);
+        return children.getLast();
     }
 
     @Override
@@ -610,8 +636,7 @@ public class MapNode extends StackPane {
 
         int length = originalDoc.getLength();
         if (length == 0) {
-            StyleClassedTextArea cloneTextArea = new StyleClassedTextArea(true);
-            return cloneTextArea;
+            return new StyleClassedTextArea(true);
         }
 
         // 获取只读快照

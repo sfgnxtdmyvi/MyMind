@@ -28,10 +28,10 @@ public class Subject extends StackPane {
     public Subject(long id) {
         subjectId = id;
         // 让连线不干扰鼠标事件
-        linesLayerL.setMouseTransparent(true);
         linesLayerR.setMouseTransparent(true);
+        linesLayerL.setMouseTransparent(true);
         nodesLayer.setMouseTransparent(false);
-        getChildren().addAll(linesLayerL, linesLayerR, nodesLayer);
+        getChildren().addAll(linesLayerR, linesLayerL, nodesLayer);
 
         // 阻止焦点从 textArea 转移出去，导致清空选区，进而无法唤出样式轮盘
         // 不能用空处理器，如果事件冒泡给 TabPane，在 setOnMousePressed 之前就会获取焦点
@@ -45,7 +45,7 @@ public class Subject extends StackPane {
         });
 
         // 限制 Subject 的移动
-        translateXProperty().addListener((observable, oldValue, newValue) -> {
+        translateXProperty().addListener((_, _, _) -> {
             double dx = 0;
             // 父容器视口大小
             double parentWidth = getParent().getLayoutBounds().getWidth();
@@ -77,7 +77,7 @@ public class Subject extends StackPane {
             setTranslateX(getTranslateX() + dx);
         });
 
-        translateYProperty().addListener((observable, oldValue, newValue) -> {
+        translateYProperty().addListener((_, _, _) -> {
             double dy = 0;
             double parentHeight = getParent().getLayoutBounds().getHeight();
             Bounds subjectBounds = getBoundsInParent();

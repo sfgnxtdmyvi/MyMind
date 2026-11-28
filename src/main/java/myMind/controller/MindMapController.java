@@ -18,6 +18,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Popup;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 import lombok.Data;
 import myMind.common.constants.IOConstants;
 import myMind.common.constants.StyleSheetConstants;
@@ -77,7 +78,7 @@ public class MindMapController {
             e.printStackTrace();
         }
 
-        root = new AnchorPane();
+        root = new AnchorPane(titleBar);
         scene = new Scene(root);
         scene.getStylesheets().addAll(StyleSheetConstants.MAIN);
         CssManager.init(root);
@@ -87,7 +88,7 @@ public class MindMapController {
         titleBarController.getIcon().setImage(IOConstants.ICON);
         titleBarController.titleProperty().bind(stage.titleProperty());
         stage.setTitle("MyMind");
-//        stage.initStyle(StageStyle.EXTENDED);
+        stage.initStyle(StageStyle.EXTENDED);
         // 取消最大化时的位置
         Rectangle2D bounds = Screen.getPrimary().getVisualBounds();
         double width = bounds.getWidth();
@@ -149,7 +150,7 @@ public class MindMapController {
         root.addEventFilter(ContextMenuEvent.CONTEXT_MENU_REQUESTED, contextMenuEventEventHandler);
 
         // 切换主题
-        tabChangeListener = (observable, oldtab, newTab) -> {
+        tabChangeListener = (_, _, newTab) -> {
             if (newTab == null) {
                 return;
             }
@@ -166,7 +167,7 @@ public class MindMapController {
         mindMap.getSelectionModel().selectedItemProperty().addListener(tabChangeListener);
 
         // 切换导图
-        stageChangeListener = (obs, oldVal, newVal) -> {
+        stageChangeListener = (_, _, newVal) -> {
             if (newVal) {
                 StyleWheelArcController.setSubjectController(mindMap.getSubjectController());
             }

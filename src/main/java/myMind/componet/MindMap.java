@@ -53,7 +53,7 @@ public class MindMap extends TabPane {
 
     private void addListener() {
         // 只有一个主题时，隐藏标签栏
-        getTabs().addListener((ListChangeListener.Change<? extends Tab> c) -> {
+        getTabs().addListener((ListChangeListener.Change<? extends Tab> _) -> {
             if (getTabs().size() == 1) {
                 getStyleClass().add("hide-tabs");
             } else {
@@ -234,7 +234,7 @@ public class MindMap extends TabPane {
             rootNode.setLayoutY((getHeight() - rootNode.getHeight()) / 2 - tabHeaderArea.getHeight());
         });
 
-        rootNode.getTextArea().textProperty().addListener((observable, oldValue, newValue) -> {
+        rootNode.getTextArea().textProperty().addListener((_, _, newValue) -> {
             if (!newValue.isEmpty()) {
                 tab.setText(newValue);
             } else {
@@ -261,7 +261,7 @@ public class MindMap extends TabPane {
         }
 
         Location location = new Location(subject.getSubjectId(), subject.getTranslateX(), subject.getTranslateY(), subjectController.getSelectedNode());
-        if (!locations.isEmpty() && location.equals(locations.get(locations.size() - 1))) {
+        if (!locations.isEmpty() && location.equals(locations.getLast())) {
             return;
         }
         locations.add(location);

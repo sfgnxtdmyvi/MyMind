@@ -134,7 +134,6 @@ public class ShortcutManager {
         keyMap.get(keyCombination).setEnabled(false);
     }
 
-    // todo 持久化
     //—————————————————————————————————————————持久化—————————————————————————————————————————
 
     public void update(KeyCombination oldCombination, KeyCombination newCombination) {

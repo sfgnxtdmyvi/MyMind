@@ -785,9 +785,9 @@ public class SubjectController {
                 if (selfHeight < childNode.getChildrenHeight(pos)) {
                     // 先调整子节点们的位置，再让当前节点在子节点的中间
                     adjustChildrenY(childNode, childY, pos);
-                    childNode.setLayoutY((childNode.getStartY(pos) + childNode.getEndY(pos) - selfHeight) / 2.0);
+                    childNode.setLayoutY((childNode.getFirstY(pos) + childNode.getLastY(pos) - selfHeight) / 2.0);
                     // 最后一个子节点的底部 + 间距
-                    childY = childNode.getEndY(pos) + NodeConstants.GAP_Y;
+                    childY = childNode.getLastY(pos) + NodeConstants.GAP_Y;
                 } else {
                     childNode.setLayoutY(childY);
                     // 当前 Y + 当前节点高度 + 间距
@@ -883,76 +883,49 @@ public class SubjectController {
     private void refreshLines(MapNode parentNode, Function<Integer, Paint> paintSupplier, byte pos) {
         List<MapNode> children = parentNode.getChildren(pos);
         int size = children.size();
-        int maxIndex = size - 1;
+        if (size == 0) {
+            return;
+        }
+        // 收起的节点不绘制
+        if (!children.getFirst().isVisible()) {
+            return;
+        }
 
+        double parentMidY = parentNode.getMidY();
         for (int i = 0; i < size; i++) {
             MapNode childNode = children.get(i);
-            // 收起的节点不绘制
-            if (!childNode.isVisible()) {
-                continue;
-            }
-
             Paint color = paintSupplier.apply(i);
-            // todo 根据高度优化
+            double childMidY = childNode.getMidY();
             QuadCurve curve = getQuadCurve(
-                    getStart(parentNode, i, maxIndex, pos),
-                    getEnd(childNode, pos),
+                    parentNode.getStartX(getOffset(Math.abs(childMidY - parentMidY))), parentMidY,
+                    childNode.getEndX(), childMidY,
                     color
             );
             subject.addLine(curve, pos);
 
             // 非根节点的子结点：使用同一个颜色
-            refreshLines(childNode, index -> color, pos);
+            refreshLines(childNode, _ -> color, pos);
         }
     }
 
-    private Point2D getStart(MapNode node, int i, int maxIndex, byte pos) {
-        double x;
-        if (pos == PosConstants.LEFT) {
-            //最大值 + min（从左数第几个，从右数第几个）
-            x = node.getLayoutX() + getLevel(maxIndex - Math.min(i, maxIndex - i));
-        } else {
-            //最大值 - min（从左数第几个， 从右数第几个）
-            x = node.getLayoutX() + node.getWidth() - getLevel(maxIndex - Math.min(i, maxIndex - i));
-        }
-        return new Point2D(x, getMidY(node));
+    /**
+     * @param level 子节点离父节点 y 轴的距离
+     * @return 线往父节点 x 轴深入的距离
+     */
+    private double getOffset(double level) {
+        if (level >= 300) return 30;
+        return (level / 10);
     }
 
-    private Point2D getEnd(MapNode node, byte pos) {
-        if (pos == PosConstants.LEFT) {
-            return new Point2D(node.getLayoutX() + node.getWidth(), getMidY(node));
-        } else {
-            return new Point2D(node.getLayoutX(), getMidY(node));
-        }
-    }
-
-    private double getMidY(MapNode node) {
-        return node.getLayoutY() + node.getHeight() / 2;
-    }
-
-    private int getLevel(int i) {
-        if (i > 3) {
-            return 40;
-        } else if (i > 2) {
-            return 30;
-        } else if (i > 1) {
-            return 10;
-        } else {
-            return 0;
-        }
-    }
-
-    private static QuadCurve getQuadCurve(Point2D start, Point2D end, Paint paint) {
+    private QuadCurve getQuadCurve(double startX, double startY, double endX, double endY, Paint paint) {
         QuadCurve curve = new QuadCurve(
-                start.getX(), start.getY(),
-                start.getX(),
-                end.getY(),
-                end.getX(), end.getY()
+                startX, startY,
+                startX, endY,
+                endX, endY
         );
         curve.setStroke(paint);
         curve.setStrokeWidth(2.8);
         curve.setFill(null);
-
         return curve;
     }
 

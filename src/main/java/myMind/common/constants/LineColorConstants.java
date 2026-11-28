@@ -9,9 +9,9 @@ import java.util.List;
 
 public class LineColorConstants {
 
-    private static final List<Paint> lineColors = new ArrayList<>();
-
+    private static final List<Paint> lineColors;
     static {
+        lineColors = new ArrayList<>();
         Collections.addAll(lineColors,
                 Color.web("#64cab9"),
                 Color.web("#f6b7dd"),
