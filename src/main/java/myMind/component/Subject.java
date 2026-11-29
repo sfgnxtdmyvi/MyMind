@@ -1,4 +1,4 @@
-package myMind.componet;
+package myMind.component;
 
 import javafx.collections.ObservableList;
 import javafx.geometry.Bounds;

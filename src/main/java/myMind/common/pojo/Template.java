@@ -2,7 +2,7 @@ package myMind.common.pojo;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import myMind.componet.MapNode;
+import myMind.component.MapNode;
 
 @Data
 @AllArgsConstructor

@@ -38,9 +38,9 @@ import myMind.common.pojo.Template;
 import myMind.common.util.CloneNodeUtil;
 import myMind.common.util.IOUtil;
 import myMind.common.util.MessageUtil;
-import myMind.componet.MapNode;
-import myMind.componet.PrettyDialog;
-import myMind.componet.Subject;
+import myMind.component.MapNode;
+import myMind.component.PrettyDialog;
+import myMind.component.Subject;
 
 import java.awt.image.BufferedImage;
 import java.io.File;

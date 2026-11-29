@@ -1,8 +1,10 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea.selection;
 
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Bounds;
 import javafx.scene.control.IndexRange;
+import myMind.component.styledArea.caret.Caret;
+import myMind.component.styledArea.GenericStyledArea;
 import org.fxmisc.richtext.CaretSelectionBind;
 import org.fxmisc.richtext.TextEditingArea;
 import org.fxmisc.richtext.model.StyledDocument;

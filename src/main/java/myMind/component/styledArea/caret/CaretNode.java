@@ -1,4 +1,4 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea.caret;
 
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.value.ObservableValue;
@@ -8,6 +8,9 @@ import javafx.css.Styleable;
 import javafx.css.StyleableObjectProperty;
 import javafx.geometry.Bounds;
 import javafx.scene.shape.Path;
+import myMind.component.styledArea.CustomCssMetaData;
+import myMind.component.styledArea.GenericStyledArea;
+import myMind.component.styledArea.textFlow.ParagraphBox;
 import org.fxmisc.richtext.CustomStyleableProperty;
 import org.fxmisc.richtext.model.PlainTextChange;
 import org.fxmisc.richtext.model.TwoDimensional;
@@ -448,8 +451,8 @@ public class CaretNode extends Path implements Caret, Comparable<CaretNode> {
         Duration duration = Duration.ofMillis(Math.round(javafxDuration.toMillis()));
         EventStream<?> ticks = EventStreams.restartableTicks(duration, restartImpulse);
         return StateMachine.init(false)
-                .on(restartImpulse.withDefaultEvent(null)).transition((state, impulse) -> true)
-                .on(ticks).transition((state, tick) -> !state)
+                .on(restartImpulse.withDefaultEvent(null)).transition((_, _) -> true)
+                .on(ticks).transition((state, _) -> !state)
                 .toStateStream();
     }
 
@@ -478,11 +481,7 @@ public class CaretNode extends Path implements Caret, Comparable<CaretNode> {
         moveTo(breakIterator.current());
     }
 
-    /* ********************************************************************** *
-     *                                                                        *
-     * CSS                                                                    *
-     *                                                                        *
-     * ********************************************************************** */
+    //———————————————————————————————————————————CSS———————————————————————————————————————————
 
     private static final CssMetaData<CaretNode, javafx.util.Duration> BLINK_RATE
             = new CustomCssMetaData<>("-rtfx-blink-rate", StyleConverter.getDurationConverter(),

@@ -1,4 +1,4 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea.selection;
 
 import javafx.beans.property.ObjectProperty;
 import javafx.css.CssMetaData;
@@ -9,6 +9,7 @@ import javafx.scene.control.IndexRange;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.scene.shape.Path;
+import myMind.component.styledArea.CustomCssMetaData;
 import org.fxmisc.richtext.CustomStyleableProperty;
 import org.reactfx.value.Val;
 
@@ -42,11 +43,11 @@ public class SelectionPath extends Path {
 
     private final Val<IndexRange> range;
 
-    final Val<IndexRange> rangeProperty() {
+    public final Val<IndexRange> rangeProperty() {
         return range;
     }
 
-    SelectionPath(Val<IndexRange> range) {
+    public SelectionPath(Val<IndexRange> range) {
         setManaged(false);
         this.range = range;
         highlightFill.addListener((ob, ov, nv) -> setFill(nv));

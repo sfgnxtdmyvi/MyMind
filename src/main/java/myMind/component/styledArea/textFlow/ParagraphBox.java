@@ -1,4 +1,4 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea.textFlow;
 
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
@@ -16,6 +16,10 @@ import javafx.scene.Node;
 import javafx.scene.layout.Region;
 import javafx.scene.paint.Paint;
 import javafx.scene.text.TextFlow;
+import myMind.component.styledArea.caret.Caret;
+import myMind.component.styledArea.caret.CaretNode;
+import myMind.component.styledArea.selection.Selection;
+import myMind.component.styledArea.selection.SelectionPath;
 import org.fxmisc.richtext.CharacterHit;
 import org.fxmisc.richtext.event.MouseStationaryHelper;
 import org.fxmisc.richtext.model.Paragraph;
@@ -45,7 +49,7 @@ import static org.reactfx.util.Tuples.t;
  * @param <SEG> segment type
  * @param <S>   segment style type
  */
-class ParagraphBox<PS, SEG, S> extends Region {
+public class ParagraphBox<PS, SEG, S> extends Region {
 
     /**
      * An opaque class representing horizontal caret offset.
@@ -71,7 +75,7 @@ class ParagraphBox<PS, SEG, S> extends Region {
 
     private final Val<Node> graphic;
 
-    final DoubleProperty graphicOffset = new SimpleDoubleProperty(0.0);
+    public final DoubleProperty graphicOffset = new SimpleDoubleProperty(0.0);
 
     private final BooleanProperty wrapText = new SimpleBooleanProperty(false);
 
@@ -111,8 +115,8 @@ class ParagraphBox<PS, SEG, S> extends Region {
         return text.selectionsProperty();
     }
 
-    ParagraphBox(Paragraph<PS, SEG, S> par, BiConsumer<TextFlow, PS> applyParagraphStyle,
-                 Function<StyledSegment<SEG, S>, Node> nodeFactory) {
+    public ParagraphBox(Paragraph<PS, SEG, S> par, BiConsumer<TextFlow, PS> applyParagraphStyle,
+                        Function<StyledSegment<SEG, S>, Node> nodeFactory) {
         this.getStyleClass().add("paragraph-box");
         this.text = new ParagraphText<>(par, nodeFactory);
         applyParagraphStyle.accept(this.text, par.getParagraphStyle());
@@ -140,7 +144,7 @@ class ParagraphBox<PS, SEG, S> extends Region {
         graphicOffset.addListener(obs -> requestLayout());
     }
 
-    void dispose() {
+    public void dispose() {
         text.dispose();
     }
 
@@ -156,11 +160,11 @@ class ParagraphBox<PS, SEG, S> extends Region {
         return text.highlightTextFillProperty();
     }
 
-    Paragraph<PS, SEG, S> getParagraph() {
+    public Paragraph<PS, SEG, S> getParagraph() {
         return text.getParagraph();
     }
 
-    Node getGraphic() {
+    public Node getGraphic() {
         if (graphic.isPresent()) {
             return graphic.getValue();
         } else {
@@ -285,7 +289,7 @@ class ParagraphBox<PS, SEG, S> extends Region {
         );
     }
 
-    double getGraphicPrefWidth() {
+    public double getGraphicPrefWidth() {
         return graphic.filter(Node::isManaged)
                 .map(n -> Math.min(Math.max(n.prefWidth(-1), n.minWidth(-1)), n.maxWidth(-1)))
                 .getOrElse(0.0);
@@ -298,7 +302,7 @@ class ParagraphBox<PS, SEG, S> extends Region {
      * @param line index of the line in the embedded TextFlow.
      * @return hit info for the given line and x coordinate
      */
-    CharacterHit hitTextLine(CaretOffsetX x, int line) {
+    public CharacterHit hitTextLine(CaretOffsetX x, int line) {
         return text.hitLine(x.value, line);
     }
 
@@ -307,7 +311,7 @@ class ParagraphBox<PS, SEG, S> extends Region {
      *
      * @return hit info for the given x and y coordinates
      */
-    CharacterHit hitText(CaretOffsetX x, double y) {
+    public CharacterHit hitText(CaretOffsetX x, double y) {
         return text.hit(x.value, y);
     }
 

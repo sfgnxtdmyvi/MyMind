@@ -1,4 +1,4 @@
-package myMind.componet;
+package myMind.component;
 
 import javafx.scene.Scene;
 import javafx.scene.control.ButtonType;

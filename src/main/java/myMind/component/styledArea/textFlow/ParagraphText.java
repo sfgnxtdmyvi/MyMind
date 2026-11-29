@@ -1,4 +1,4 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea.textFlow;
 
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -20,6 +20,10 @@ import javafx.scene.shape.Path;
 import javafx.scene.shape.PathElement;
 import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.shape.StrokeType;
+import myMind.component.styledArea.caret.Caret;
+import myMind.component.styledArea.caret.CaretNode;
+import myMind.component.styledArea.selection.Selection;
+import myMind.component.styledArea.selection.SelectionPath;
 import org.fxmisc.richtext.BackgroundPath;
 import org.fxmisc.richtext.BorderPath;
 import org.fxmisc.richtext.TextExt;

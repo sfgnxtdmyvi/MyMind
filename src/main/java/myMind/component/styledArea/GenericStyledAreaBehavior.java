@@ -1,4 +1,4 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea;
 
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
@@ -12,7 +12,7 @@ import javafx.scene.input.KeyCharacterCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
-import myMind.componet.styledArea.NavigationActions.SelectionPolicy;
+import myMind.component.styledArea.NavigationActions.SelectionPolicy;
 import org.fxmisc.richtext.CharacterHit;
 import org.fxmisc.richtext.model.TwoDimensional.Position;
 import org.fxmisc.wellbehaved.event.EventPattern;

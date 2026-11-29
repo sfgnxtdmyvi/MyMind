@@ -10,7 +10,7 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import myMind.common.constants.ConfigConstants;
 import myMind.common.util.MessageUtil;
-import myMind.componet.MindMap;
+import myMind.component.MindMap;
 import myMind.controller.ContextMenuController;
 import myMind.controller.SearchController;
 import myMind.controller.TitleBarController;

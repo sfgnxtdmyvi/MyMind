@@ -1,4 +1,4 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea;
 
 import javafx.scene.control.IndexRange;
 import org.fxmisc.richtext.model.StyledDocument;

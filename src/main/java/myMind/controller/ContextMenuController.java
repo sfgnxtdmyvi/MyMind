@@ -5,8 +5,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import lombok.Setter;
 import myMind.common.manager.ReferenceManager;
-import myMind.componet.MapNode;
-import myMind.componet.styledArea.StyleClassedTextArea;
+import myMind.component.MapNode;
+import myMind.component.styledArea.StyleClassedTextArea;
 
 import java.util.List;
 

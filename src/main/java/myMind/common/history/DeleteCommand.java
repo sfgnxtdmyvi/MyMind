@@ -1,8 +1,8 @@
 package myMind.common.history;
 
 import myMind.common.constants.NodeConstants;
-import myMind.componet.MapNode;
-import myMind.componet.Subject;
+import myMind.component.MapNode;
+import myMind.component.Subject;
 import myMind.controller.SubjectController;
 
 import java.util.List;

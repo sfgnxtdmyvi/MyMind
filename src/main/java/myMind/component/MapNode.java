@@ -1,4 +1,4 @@
-package myMind.componet;
+package myMind.component;
 
 import javafx.application.Platform;
 import javafx.embed.swing.SwingFXUtils;
@@ -24,7 +24,7 @@ import myMind.common.constants.PosConstants;
 import myMind.common.util.IOUtil;
 import myMind.common.util.IdGenerator;
 import myMind.common.util.MessageUtil;
-import myMind.componet.styledArea.StyleClassedTextArea;
+import myMind.component.styledArea.StyleClassedTextArea;
 import org.fxmisc.richtext.model.EditableStyledDocument;
 import org.fxmisc.richtext.model.ReadOnlyStyledDocument;
 import org.fxmisc.richtext.model.SimpleEditableStyledDocument;

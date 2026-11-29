@@ -1,10 +1,15 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea.caret;
 
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Bounds;
 import javafx.scene.control.IndexRange;
 import javafx.util.Duration;
-import myMind.componet.styledArea.NavigationActions.SelectionPolicy;
+import myMind.component.styledArea.GenericStyledArea;
+import myMind.component.styledArea.NavigationActions.SelectionPolicy;
+import myMind.component.styledArea.textFlow.ParagraphBox;
+import myMind.component.styledArea.selection.Selection;
+import myMind.component.styledArea.selection.SelectionImpl;
+import myMind.component.styledArea.selection.SelectionPath;
 import org.fxmisc.richtext.model.StyledDocument;
 import org.reactfx.Subscription;
 import org.reactfx.Suspendable;
@@ -20,7 +25,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Function;
 
-final class CaretSelectionBindImpl<PS, SEG, S> implements CaretSelectionBind<PS, SEG, S> {
+public final class CaretSelectionBindImpl<PS, SEG, S> implements CaretSelectionBind<PS, SEG, S> {
 
     // caret
     @Override
@@ -360,7 +365,7 @@ final class CaretSelectionBindImpl<PS, SEG, S> implements CaretSelectionBind<PS,
     private Subscription subscription = () -> {
     };
 
-    CaretSelectionBindImpl(String caretName, String selectionName, GenericStyledArea<PS, SEG, S> area) {
+    public CaretSelectionBindImpl(String caretName, String selectionName, GenericStyledArea<PS, SEG, S> area) {
         this(caretName, selectionName, area, new IndexRange(0, 0));
     }
 

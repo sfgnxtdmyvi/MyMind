@@ -1,8 +1,9 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea.selection;
 
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Bounds;
 import javafx.scene.control.IndexRange;
+import myMind.component.styledArea.GenericStyledArea;
 import org.fxmisc.richtext.CaretSelectionBind;
 import org.fxmisc.richtext.model.PlainTextChange;
 import org.fxmisc.richtext.model.StyledDocument;
@@ -273,7 +274,7 @@ public class SelectionImpl<PS, SEG, S> implements Selection<PS, SEG, S>, Compara
      * Creates a selection that is to be used in a {@link CaretSelectionBind}. It adds the style class
      * {@code selection} to any {@link SelectionPath} used to render this selection.
      */
-    SelectionImpl(String name, GenericStyledArea<PS, SEG, S> area, IndexRange range,
+    public SelectionImpl(String name, GenericStyledArea<PS, SEG, S> area, IndexRange range,
                   SuspendableNo dependentBeingUpdated) {
         this(name, area, range, dependentBeingUpdated, path -> path.getStyleClass().add("selection"));
     }

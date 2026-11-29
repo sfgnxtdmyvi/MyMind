@@ -28,10 +28,10 @@ import myMind.common.manager.shortcut.ShortcutManager;
 import myMind.common.util.IOUtil;
 import myMind.common.util.MessageUtil;
 import myMind.common.util.SaveUtil;
-import myMind.componet.MapNode;
-import myMind.componet.MindMap;
-import myMind.componet.PrettyDialog;
-import myMind.componet.Subject;
+import myMind.component.MapNode;
+import myMind.component.MindMap;
+import myMind.component.PrettyDialog;
+import myMind.component.Subject;
 
 import java.io.File;
 import java.io.IOException;

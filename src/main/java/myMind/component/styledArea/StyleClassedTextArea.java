@@ -1,4 +1,4 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea;
 
 import javafx.beans.NamedArg;
 import javafx.geometry.VPos;

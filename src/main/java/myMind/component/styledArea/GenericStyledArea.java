@@ -1,4 +1,4 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea;
 
 import javafx.application.ConditionalFeature;
 import javafx.application.Platform;
@@ -40,6 +40,14 @@ import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.scene.text.TextFlow;
 import myMind.common.constants.NodeConstants;
+import myMind.component.styledArea.caret.Caret;
+import myMind.component.styledArea.caret.CaretNode;
+import myMind.component.styledArea.caret.CaretSelectionBind;
+import myMind.component.styledArea.caret.CaretSelectionBindImpl;
+import myMind.component.styledArea.selection.LineSelection;
+import myMind.component.styledArea.selection.Selection;
+import myMind.component.styledArea.selection.SelectionPath;
+import myMind.component.styledArea.textFlow.ParagraphBox;
 import org.fxmisc.flowless.Cell;
 import org.fxmisc.flowless.VirtualFlow;
 import org.fxmisc.flowless.VirtualFlowHit;
@@ -840,7 +848,7 @@ public class GenericStyledArea<PS, SEG, S> extends Region
         return segmentOps;
     }
 
-    final EventStream<Boolean> autoCaretBlink() {
+    public final EventStream<Boolean> autoCaretBlink() {
         return autoCaretBlinksSteam;
     }
 
@@ -1008,7 +1016,6 @@ public class GenericStyledArea<PS, SEG, S> extends Region
 
         final Suspendable omniSuspendable = Suspendable.combine(
                 beingUpdated, // must be first, to be the last one to release
-
                 visibleParagraphs
         );
         manageSubscription(omniSuspendable.suspendWhen(content.beingUpdatedProperty()));
@@ -1495,19 +1502,19 @@ public class GenericStyledArea<PS, SEG, S> extends Region
 
     @Override
     public void lineStart(SelectionPolicy policy) {
-        moveTo(getCurrentParagraph(), getCurrentLineStartInParargraph(), policy);
+        moveTo(getCurrentParagraph(), getCurrentLineStartInParagraph(), policy);
     }
 
     @Override
     public void lineEnd(SelectionPolicy policy) {
-        moveTo(getCurrentParagraph(), getCurrentLineEndInParargraph(), policy);
+        moveTo(getCurrentParagraph(), getCurrentLineEndInParagraph(), policy);
     }
 
-    public int getCurrentLineStartInParargraph() {
+    public int getCurrentLineStartInParagraph() {
         return virtualFlow.getCell(getCurrentParagraph()).getNode().getCurrentLineStartPosition(caretSelectionBind.getUnderlyingCaret());
     }
 
-    public int getCurrentLineEndInParargraph() {
+    public int getCurrentLineEndInParagraph() {
         return virtualFlow.getCell(getCurrentParagraph()).getNode().getCurrentLineEndPosition(caretSelectionBind.getUnderlyingCaret());
     }
 
@@ -1998,7 +2005,7 @@ public class GenericStyledArea<PS, SEG, S> extends Region
     /**
      * Returns x coordinate of the caret in the current paragraph.
      */
-    final ParagraphBox.CaretOffsetX getCaretOffsetX(CaretNode caret) {
+    public final ParagraphBox.CaretOffsetX getCaretOffsetX(CaretNode caret) {
         return getCell(caret.getParagraphIndex()).getCaretOffsetX(caret);
     }
 
@@ -2026,7 +2033,7 @@ public class GenericStyledArea<PS, SEG, S> extends Region
         }
     }
 
-    final Optional<Bounds> getSelectionBoundsOnScreen(Selection<PS, SEG, S> selection) {
+    public final Optional<Bounds> getSelectionBoundsOnScreen(Selection<PS, SEG, S> selection) {
         if (selection.getLength() == 0) {
             return Optional.empty();
         }

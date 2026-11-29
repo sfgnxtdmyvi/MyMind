@@ -1,10 +1,13 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea;
 
 import javafx.beans.value.ObservableValue;
 import javafx.collections.ObservableList;
 import javafx.geometry.Bounds;
 import javafx.scene.control.IndexRange;
 
+import myMind.component.styledArea.caret.Caret;
+import myMind.component.styledArea.caret.CaretSelectionBind;
+import myMind.component.styledArea.selection.Selection;
 import org.fxmisc.richtext.NavigationActions;
 import org.fxmisc.richtext.model.EditableStyledDocument;
 import org.fxmisc.richtext.model.Paragraph;
@@ -30,11 +33,7 @@ import java.util.Optional;
  */
 public interface TextEditingArea<PS, SEG, S> {
 
-    /*******************
-     *                 *
-     *   Observables   *
-     *                 *
-     *******************/
+    //———————————————————————————————————————————Observables———————————————————————————————————————————
 
     /**
      * The number of Unicode code units in this text-editing area.

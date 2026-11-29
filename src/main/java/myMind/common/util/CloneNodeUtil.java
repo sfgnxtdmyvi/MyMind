@@ -1,6 +1,6 @@
 package myMind.common.util;
 
-import myMind.componet.MapNode;
+import myMind.component.MapNode;
 
 public class CloneNodeUtil {
 

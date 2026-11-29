@@ -1,8 +1,10 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea.caret;
 
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Bounds;
 import javafx.util.Duration;
+import myMind.component.styledArea.GenericStyledArea;
+import myMind.component.styledArea.textFlow.ParagraphBox;
 import org.fxmisc.richtext.CaretSelectionBind;
 import org.fxmisc.richtext.TextEditingArea;
 import org.reactfx.value.Var;
@@ -42,7 +44,7 @@ public interface Caret {
      * {@link #AUTO} while those who want a more custom configuration should make a caret's {@code CaretVisibility}
      * value oscillate between {@link #ON} and {@link #OFF}.
      */
-    public static enum CaretVisibility {
+    enum CaretVisibility {
         /**
          * Caret is displayed.
          */
@@ -70,61 +72,61 @@ public interface Caret {
     /**
      * The position of the caret within the text
      */
-    public ObservableValue<Integer> positionProperty();
+    ObservableValue<Integer> positionProperty();
 
-    public int getPosition();
+    int getPosition();
 
     /**
      * The paragraph index that contains this caret
      */
-    public ObservableValue<Integer> paragraphIndexProperty();
+    ObservableValue<Integer> paragraphIndexProperty();
 
-    public int getParagraphIndex();
+    int getParagraphIndex();
 
     /**
      * The line index of a multi-line paragraph that contains this caret
      */
-    public ObservableValue<OptionalInt> lineIndexProperty();
+    ObservableValue<OptionalInt> lineIndexProperty();
 
-    public OptionalInt getLineIndex();
+    OptionalInt getLineIndex();
 
     /**
      * The column position of the caret on its given line
      */
-    public ObservableValue<Integer> columnPositionProperty();
+    ObservableValue<Integer> columnPositionProperty();
 
-    public int getColumnPosition();
+    int getColumnPosition();
 
     /**
      * Whether to display the caret or not. Default value is
      * {@link CaretVisibility#AUTO}.
      */
-    public Var<CaretVisibility> showCaretProperty();
+    Var<CaretVisibility> showCaretProperty();
 
-    public CaretVisibility getShowCaret();
+    CaretVisibility getShowCaret();
 
-    public void setShowCaret(CaretVisibility value);
+    void setShowCaret(CaretVisibility value);
 
     /**
      * Whether the caret is being shown in the viewport
      */
-    public ObservableValue<Boolean> visibleProperty();
+    ObservableValue<Boolean> visibleProperty();
 
-    public boolean isVisible();
+    boolean isVisible();
 
-    public ObservableValue<Duration> blinkRateProperty();
+    ObservableValue<Duration> blinkRateProperty();
 
-    public Duration getBlinkRate();
+    Duration getBlinkRate();
 
-    public void setBlinkRate(Duration blinkRate);
+    void setBlinkRate(Duration blinkRate);
 
     /**
      * The selectionBoundsProperty of the caret in the Screen's coordinate system or {@link Optional#empty()} if caret is not visible
      * in the viewport.
      */
-    public ObservableValue<Optional<Bounds>> caretBoundsProperty();
+    ObservableValue<Optional<Bounds>> caretBoundsProperty();
 
-    public Optional<Bounds> getCaretBounds();
+    Optional<Bounds> getCaretBounds();
 
     /**
      * Clears the caret's x offset
@@ -162,7 +164,7 @@ public interface Caret {
      * <p><b>Caution:</b> see {@link TextEditingArea#getAbsolutePosition(int, int)} to
      * know how the column index argument can affect the returned position.</p>
      */
-    public void moveTo(int paragraphIndex, int columnPosition);
+    void moveTo(int paragraphIndex, int columnPosition);
 
     /**
      * Moves the caret to the given position in the area. If this caret is bound to a {@link CaretSelectionBind},
@@ -173,7 +175,7 @@ public interface Caret {
      * This method can be used to achieve the special case of positioning the caret outside or inside the selection,
      * as opposed to always being at the boundary. Use with care.
      */
-    public void moveTo(int position);
+    void moveTo(int position);
 
     /**
      * Moves the caret to the beginning of the current paragraph.
@@ -236,16 +238,16 @@ public interface Caret {
     /**
      * Disposes the caret and prevents memory leaks
      */
-    public void dispose();
+    void dispose();
 
     /**
      * Gets the area with which this caret is associated.
      */
-    public GenericStyledArea<?, ?, ?> getArea();
+    GenericStyledArea<?, ?, ?> getArea();
 
     /**
      * Gets the name of this caret. Each caret that is added to an area must have a unique name since it is used
      * to distinguish it from others in a Set.
      */
-    public String getCaretName();
+    String getCaretName();
 }

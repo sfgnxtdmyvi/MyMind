@@ -1,4 +1,4 @@
-package myMind.componet;
+package myMind.component;
 
 import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
@@ -16,7 +16,7 @@ import myMind.common.pojo.Location;
 import myMind.common.constants.NodeConstants;
 import myMind.common.constants.SizeConstants;
 import myMind.common.util.SaveUtil;
-import myMind.componet.styledArea.StyleClassedTextArea;
+import myMind.component.styledArea.StyleClassedTextArea;
 import myMind.controller.StyleWheelArcController;
 import myMind.controller.SubjectController;
 

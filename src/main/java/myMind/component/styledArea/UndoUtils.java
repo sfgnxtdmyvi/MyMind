@@ -1,4 +1,4 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea;
 
 import org.fxmisc.richtext.model.PlainTextChange;
 import org.fxmisc.richtext.model.RichTextChange;

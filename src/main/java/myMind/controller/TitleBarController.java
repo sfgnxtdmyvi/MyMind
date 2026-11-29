@@ -21,8 +21,8 @@ import myMind.common.constants.IOConstants;
 import myMind.common.constants.PosConstants;
 import myMind.common.manager.CssManager;
 import myMind.common.util.IOUtil;
-import myMind.componet.MindMap;
-import myMind.componet.Subject;
+import myMind.component.MindMap;
+import myMind.component.Subject;
 
 import java.io.File;
 import java.util.Iterator;

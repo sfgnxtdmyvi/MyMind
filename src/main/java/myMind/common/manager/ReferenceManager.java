@@ -2,7 +2,7 @@ package myMind.common.manager;
 
 import lombok.Getter;
 import lombok.Setter;
-import myMind.componet.MapNode;
+import myMind.component.MapNode;
 
 import java.util.HashMap;
 import java.util.Map;

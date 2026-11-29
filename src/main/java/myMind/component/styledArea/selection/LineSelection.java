@@ -1,4 +1,4 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea.selection;
 
 import javafx.beans.property.ObjectProperty;
 import javafx.collections.ListChangeListener.Change;
@@ -6,10 +6,11 @@ import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.scene.shape.LineTo;
 import javafx.scene.shape.PathElement;
+import myMind.component.styledArea.GenericStyledArea;
 
-class LineSelection<PS, SEG, S> extends SelectionImpl<PS, SEG, S> {
+public class LineSelection<PS, SEG, S> extends SelectionImpl<PS, SEG, S> {
 
-    LineSelection(GenericStyledArea<PS, SEG, S> area, ObjectProperty<Paint> lineHighlighterFill) {
+    public LineSelection(GenericStyledArea<PS, SEG, S> area, ObjectProperty<Paint> lineHighlighterFill) {
         super("line-highlighter", area, path ->
         {
             if (lineHighlighterFill == null) path.setHighlightFill(Color.YELLOW);
@@ -38,8 +39,8 @@ class LineSelection<PS, SEG, S> extends SelectionImpl<PS, SEG, S> {
     public void selectCurrentLine() {
         GenericStyledArea<PS, SEG, S> area = getArea();
         int p = area.getCurrentParagraph();
-        int start = area.getAbsolutePosition(p, area.getCurrentLineStartInParargraph());
-        int end = area.getAbsolutePosition(p, Math.max(0, area.getCurrentLineEndInParargraph()));
+        int start = area.getAbsolutePosition(p, area.getCurrentLineStartInParagraph());
+        int end = area.getAbsolutePosition(p, Math.max(0, area.getCurrentLineEndInParagraph()));
         super.selectRange(start, (end > start) ? end : start + 1); // +1 for empty lines
     }
 

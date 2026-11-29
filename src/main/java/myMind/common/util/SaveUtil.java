@@ -1,6 +1,6 @@
 package myMind.common.util;
 
-import myMind.componet.MindMap;
+import myMind.component.MindMap;
 
 import java.io.File;
 import java.util.Map;

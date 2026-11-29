@@ -13,11 +13,11 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.VBox;
 import lombok.Setter;
-import myMind.componet.MapNode;
+import myMind.component.MapNode;
 
-import myMind.componet.MindMap;
-import myMind.componet.Subject;
-import myMind.componet.styledArea.StyleClassedTextArea;
+import myMind.component.MindMap;
+import myMind.component.Subject;
+import myMind.component.styledArea.StyleClassedTextArea;
 
 import java.util.List;
 import java.util.Locale;

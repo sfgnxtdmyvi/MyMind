@@ -1,4 +1,4 @@
-package myMind.componet.styledArea;
+package myMind.component.styledArea.textFlow;
 
 import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
@@ -17,10 +17,7 @@ import java.util.List;
 
 import static org.fxmisc.richtext.model.TwoDimensional.Bias.Forward;
 
-/**
- * Adds additional API to {@link TextFlow}.
- */
-class TextFlowExt extends TextFlow {
+public class TextFlowExt extends TextFlow {
 
     private TextFlowLayout layout;
 
@@ -31,7 +28,7 @@ class TextFlowExt extends TextFlow {
         return layout;
     }
 
-    int getLineCount() {
+    public int getLineCount() {
         return textLayout().getLineCount();
     }
 
@@ -49,8 +46,7 @@ class TextFlowExt extends TextFlow {
     }
 
     int getLineOfCharacter(int charIdx) {
-        TwoLevelNavigator navigator = textLayout().getTwoLevelNavigator();
-        return navigator.offsetToPosition(charIdx, Forward).getMajor();
+        return textLayout().getTwoLevelNavigator().offsetToPosition(charIdx, Forward).getMajor();
     }
 
     public PathElement[] getCaretShape(int charIdx, boolean isLeading) {
@@ -74,8 +70,8 @@ class TextFlowExt extends TextFlow {
 //    }
 
     /**
-     * @param from       The index of the first character.
-     * @param to         The index of the last character.
+     * @param from       第一个字符的索引
+     * @param to         最后一个字符的索引
      * @param offset     The distance below the baseline to draw the underline.
      * @param waveRadius If non-zero, draw a wavy underline with arcs of this radius.
      * @return An array with the PathElement objects which define an
@@ -135,26 +131,26 @@ class TextFlowExt extends TextFlow {
         return result.toArray(new PathElement[0]);
     }
 
-    CharacterHit hitLine(double x, int lineIndex) {
-        return hit(x, textLayout().getLineCenter(lineIndex));
+    public CharacterHit hitLine(double x, int lineIndex) {
+        return hit(x, textLayout().getLineCenterY(lineIndex));
     }
 
-    CharacterHit hit(double x, double y) {
-        TextFlowSpan span = textLayout().getLineSpan((float) y);
-        Rectangle2D lineBounds = span.getBounds();
+    public CharacterHit hit(double x, double y) {
+        TextFlowLine line = textLayout().getLine((float) y);
+        Rectangle2D lineBounds = line.getBounds();
 
         HitInfo hit = hitTest(new Point2D(x, y));
         int charIdx = hit.getCharIndex();
         boolean leading = hit.isLeading();
 
-        if (y >= span.getBounds().getMaxY()) {
+        if (y >= line.getBounds().getMaxY()) {
             return CharacterHit.insertionAt(charIdx);
         }
 
         if (!leading && getLineCount() > 1) {
             // If this is a wrapped paragraph and hit character is at end of hit line, make sure that the
             // "character hit" stays at the end of the hit line (and not at the beginning of the next line).
-            leading = (getLineOfCharacter(charIdx) + 1 < getLineCount() && charIdx + 1 >= span.getStart() + span.getLength());
+            leading = (getLineOfCharacter(charIdx) + 1 < getLineCount() && charIdx + 1 >= line.getStart() + line.getLength());
         }
 
         if (x < lineBounds.getMinX() || x > lineBounds.getMaxX()) {
