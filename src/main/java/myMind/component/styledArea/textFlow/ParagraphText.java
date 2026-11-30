@@ -195,7 +195,7 @@ class ParagraphText<PS, SEG, S> extends TextFlowExt {
                 (backgroundShape, tuple) -> {
                     backgroundShape.setStrokeWidth(0);
                     backgroundShape.setFill(tuple._1);
-                    backgroundShape.getElements().setAll(getRangeShape(tuple._2));
+                    backgroundShape.getElements().setAll(rangeShape(tuple._2.getStart(), tuple._2.getEnd()));
                 },
                 addToBackgroundAndIncrementSelectionIndex,
                 clearUnusedShapes
@@ -212,7 +212,7 @@ class ParagraphText<PS, SEG, S> extends TextFlowExt {
                     if (attributes.dashArray != null) {
                         borderShape.getStrokeDashArray().setAll(attributes.dashArray);
                     }
-                    borderShape.getElements().setAll(getRangeShape(tuple._2));
+                    borderShape.getElements().setAll(rangeShape(tuple._2.getStart(), tuple._2.getEnd()));
                 },
                 addToBackground,
                 clearUnusedShapes
@@ -343,7 +343,7 @@ class ParagraphText<PS, SEG, S> extends TextFlowExt {
     }
 
     private void updateSingleCaret(CaretNode caretNode) {
-        PathElement[] shape = getCaretShape(getClampedCaretPosition(caretNode), true);
+        PathElement[] shape = caretShape(getClampedCaretPosition(caretNode), true);
         caretNode.getElements().setAll(shape);
     }
 
@@ -371,7 +371,7 @@ class ParagraphText<PS, SEG, S> extends TextFlowExt {
         PathElement[] shape;
         if (end <= paragraph.length()) {
             // selection w/o newline char
-            shape = getRangeShape(start, end);
+            shape = rangeShape(start, end);
         } else {
             // Selection includes a newline character.
             double width = getWidth() - getInsets().getRight() - getInsets().getLeft();
@@ -382,11 +382,11 @@ class ParagraphText<PS, SEG, S> extends TextFlowExt {
                 // selecting only the newline char
 
                 // calculate the bounds of the last character
-                shape = getRangeShape(start - 1, start);
+                shape = rangeShape(start - 1, start);
                 LineTo lineToTopRight = (LineTo) shape[shape.length - 4];
                 shape = createRectangle(lineToTopRight.getX(), lineToTopRight.getY(), width, getHeight());
             } else {
-                shape = getRangeShape(start, paragraph.length());
+                shape = rangeShape(start, paragraph.length());
                 // Since this might be a wrapped multi-line paragraph,
                 // there may be multiple groups of (1 MoveTo, 4 LineTo objects) for each line:
                 // MoveTo(topLeft), LineTo(topRight), LineTo(bottomRight), LineTo(bottomLeft)

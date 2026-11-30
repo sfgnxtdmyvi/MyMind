@@ -26,8 +26,8 @@
 
     <Label fx:id="statusLabel" visible="false" text="共 0 个结果"/>
     <!-- fitToWidth="true" 会让内容节点的宽度始终等于 ScrollPane 的视口宽度 -->
-    <ScrollPane fx:id="resultListScrollPane" VBox.vgrow="ALWAYS" fitToWidth="true" hbarPolicy="NEVER">
-        <VBox fx:id="resultList" />
+    <ScrollPane fx:id="resultContainer" VBox.vgrow="ALWAYS" fitToWidth="true" hbarPolicy="NEVER">
+        <VBox fx:id="resultList"/>
     </ScrollPane>
 
 </VBox>

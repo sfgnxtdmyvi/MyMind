@@ -11,10 +11,10 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.VBox;
 import lombok.Setter;
 import myMind.component.MapNode;
-
 import myMind.component.MindMap;
 import myMind.component.Subject;
 import myMind.component.styledArea.StyleClassedTextArea;
@@ -31,12 +31,20 @@ public class SearchController {
     @FXML
     private Label statusLabel;
     @FXML
-    public ScrollPane resultListScrollPane;
+    public ScrollPane resultContainer;
     @FXML
     private VBox resultList;
 
     @Setter
     private MindMap mindMap;
+
+    @FXML
+    public void initialize() {
+        resultContainer.addEventFilter(ScrollEvent.SCROLL, event -> {
+            resultContainer.setVvalue(resultContainer.getVvalue() - event.getDeltaY() * 0.003);
+            event.consume();
+        });
+    }
 
     @FXML
     public void showAndHide() {
@@ -60,13 +68,14 @@ public class SearchController {
         ObservableList<Node> children = resultList.getChildren();
         children.clear();
         // 临时禁用滚动条，避免它闪现
-        resultListScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        resultContainer.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
         String searchText = searchTextField.getText().toLowerCase(Locale.ROOT);
         if (searchText.isEmpty()) {
             statusLabel.setVisible(false);
             return;
         }
+
         for (Tab tab : mindMap.getTabs()) {
             Subject subject = (Subject) tab.getContent();
             for (Node child : subject.getNodesLayer().getChildren()) {
@@ -84,17 +93,22 @@ public class SearchController {
                 textArea.setEditable(false);
                 textArea.setStyle(index, index + searchText.length(), List.of("high-light-text"));
 
-                textArea.setOnMouseClicked(event -> mindMap.jump(subject.getSubjectId(), mapNode));
+                textArea.setOnMouseClicked(_ -> mindMap.jump(subject.getSubjectId(), mapNode));
                 children.add(textArea);
                 children.add(new Separator());
             }
         }
         if (!children.isEmpty()) {
-            children.remove(children.size() - 1);
+            children.removeLast();
         }
-        Platform.runLater(() -> resultListScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED));
+        Platform.runLater(() -> resultContainer.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED));
 
-        statusLabel.setText("共 " + children.size() + " 个结果");
+        if (children.isEmpty()) {
+            statusLabel.setText("找不到结果");
+        } else {
+            statusLabel.setText("共 " + children.size() + " 个结果");
+        }
         statusLabel.setVisible(true);
     }
+
 }

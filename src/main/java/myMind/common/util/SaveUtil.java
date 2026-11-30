@@ -5,6 +5,7 @@ import myMind.component.MindMap;
 import java.io.File;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -38,8 +39,13 @@ public class SaveUtil {
         if (future == null) {
             return;
         }
-        // 任务在执行中
+        // 任务在执行中，等它跑完
         if (!future.cancel(false)) {
+            try {
+                future.get();
+            } catch (InterruptedException | ExecutionException e) {
+                e.printStackTrace();
+            }
             return;
         }
         IOUtil.saveFile(new File(mindMap.getFilePath()), mindMap, false);

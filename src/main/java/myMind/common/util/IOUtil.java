@@ -190,7 +190,11 @@ public class IOUtil {
 
     public static void saveJson(File file, JSONObject jsonObject, boolean showMessage) {
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(file))) {
-            bw.write(jsonObject.toString());
+            String string = jsonObject.toString();
+            if (string == null || string == "{}") {
+                new Exception().printStackTrace();
+            }
+            bw.write(string);
             if (showMessage) {
                 MessageUtil.showMessage("保存成功");
             }

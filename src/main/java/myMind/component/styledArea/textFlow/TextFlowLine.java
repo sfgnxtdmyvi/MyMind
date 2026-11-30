@@ -38,8 +38,8 @@ class TextFlowLine {
         return length;
     }
 
-    float getCenterY() {
-        return (float) (minY + height / 2);
+    double getCenterY() {
+        return (minY + height / 2);
     }
 
     double getWidth() {

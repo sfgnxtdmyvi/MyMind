@@ -34,7 +34,7 @@ class TextFlowLayout {
         flow = tf;
     }
 
-    float getLineCenterY(int lineNo) {
+    double getLineCenterY(int lineNo) {
         return getLineCount() > 0 ? lines.get(lineNo).getCenterY() : 1.0f;
     }
 
@@ -50,7 +50,7 @@ class TextFlowLayout {
      * 获取第一个满足 y < 该行最大 Y 的行；
      * 如果找不到，则返回最后一行
      */
-    TextFlowLine getLine(float y) {
+    TextFlowLine getLine(double y) {
         final int lineCount = getLineCount();
         if (lineCount < 1) return EMPTY_LINE;
         return lines.stream()
@@ -110,7 +110,7 @@ class TextFlowLayout {
                     // 右边的线中间的点，即最后一个字符的右边
                     Point2D endPoint = new Point2D(lineMaxX - 1, lineMinY + charHeight / 2);
 
-                    // 用 hitTest 查这个点的全局索引，从而得到这段的字符数
+                    // 用 hitTest 查这个点的字符索引，从而得到这段的字符数
                     // hitTest 内部查询 TextFlow 布局，与当前 Text 无关
                     int segLen = flow.hitTest(endPoint).getCharIndex();
                     segLen -= totCharSoFar - 1;
@@ -140,8 +140,8 @@ class TextFlowLayout {
     }
 
     /**
+     * TwoLevelNavigator 用于一维字符偏移与二维的“行号 + 行内偏移”之间的转换
      * major = 行号，minor = 行内字符偏移
-     * 用于一维字符偏移与“行号 + 行内偏移”之间的转换
      */
     TwoLevelNavigator getTwoLevelNavigator() {
         return new TwoLevelNavigator(this::getLineCount, this::getLineLength);
