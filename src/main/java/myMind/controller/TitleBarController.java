@@ -183,21 +183,6 @@ public class TitleBarController {
         subjectController.addSibling();
     }
 
-    @FXML
-    private void batchAddChildR() {
-        subjectController.batchAddChild(PosConstants.RIGHT);
-    }
-
-    @FXML
-    private void batchAddChildL() {
-        subjectController.batchAddChild(PosConstants.LEFT);
-    }
-
-    @FXML
-    private void batchAddSibling() {
-        subjectController.batchAddSibling();
-    }
-
     //—————————————————————————————————————————样式—————————————————————————————————————————
     @FXML
     public void change() {

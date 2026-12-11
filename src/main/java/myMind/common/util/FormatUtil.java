@@ -6,6 +6,9 @@ public class FormatUtil {
      * 格式化
      */
     public static String format(String string) {
+        if (string.isEmpty()) {
+            return string;
+        }
         string = punctuation(string);
         string = space(string);
         string = delete(string);

@@ -70,7 +70,7 @@ public class MindMap extends TabPane {
                 subject.changeScale(scale);
             } else {
                 for (int i = 0; i < 3; i++) {
-                    subject.setTranslateY(subject.getTranslateY() + deltaY);
+                    subjectController.setSubjectTranslateY(deltaY);
                 }
             }
         });
@@ -84,8 +84,8 @@ public class MindMap extends TabPane {
         setOnMouseDragged(e -> {
             // 调整图片大小时，不能移动画布
             if (e.getButton() == MouseButton.PRIMARY && !subjectController.getSelectedNode().isResizing()) {
-                subject.setTranslateX(subject.getTranslateX() + e.getSceneX() - subject.getDragStartX());
-                subject.setTranslateY(subject.getTranslateY() + e.getSceneY() - subject.getDragStartY());
+                subjectController.setSubjectTranslateX(e.getSceneX() - subject.getDragStartX());
+                subjectController.setSubjectTranslateY(e.getSceneY() - subject.getDragStartY());
                 subject.setDragStartX(e.getSceneX());
                 subject.setDragStartY(e.getSceneY());
             }
@@ -134,21 +134,20 @@ public class MindMap extends TabPane {
             switch (code) {
                 case HOME -> {
                     double translateConstrain = subject.getScaleX() < 1 ? SizeConstants.SUBJECT_MARGIN / subject.getScaleX() : SizeConstants.SUBJECT_MARGIN;
-                    subject.setTranslateY(subject.getTranslateY() + translateConstrain - subject.getBoundsInParent().getMinY());
+                    subjectController.setSubjectTranslateY(translateConstrain - subject.getBoundsInParent().getMinY());
                 }
                 case END -> {
                     double translateConstrain = subject.getScaleX() < 1 ? SizeConstants.SUBJECT_MARGIN / subject.getScaleX() : SizeConstants.SUBJECT_MARGIN;
                     // subject.getParent() 是 TabPaneSkin$TabContentRegion 所以不能直接用 getLayoutBounds().getHeight()
                     double deltaY = subject.getParent().getLayoutBounds().getHeight() - translateConstrain - subject.getBoundsInParent().getMaxY();
-                    subject.setTranslateY(subject.getTranslateY() + deltaY);
+                    subjectController.setSubjectTranslateY(deltaY);
                 }
-                case PAGE_UP -> subject.setTranslateY(subject.getTranslateY() + SizeConstants.TRANSLATE_MOVE_TEN);
-                case PAGE_DOWN, SPACE ->
-                        subject.setTranslateY(subject.getTranslateY() - SizeConstants.TRANSLATE_MOVE_TEN);
-                case UP -> subject.setTranslateY(subject.getTranslateY() + SizeConstants.TRANSLATE_MOVE);
-                case DOWN -> subject.setTranslateY(subject.getTranslateY() - SizeConstants.TRANSLATE_MOVE);
-                case LEFT -> subject.setTranslateX(subject.getTranslateX() + SizeConstants.TRANSLATE_MOVE);
-                case RIGHT -> subject.setTranslateX(subject.getTranslateX() - SizeConstants.TRANSLATE_MOVE);
+                case PAGE_UP -> subjectController.setSubjectTranslateY(SizeConstants.TRANSLATE_MOVE_TEN);
+                case PAGE_DOWN, SPACE -> subjectController.setSubjectTranslateY(-SizeConstants.TRANSLATE_MOVE_TEN);
+                case UP -> subjectController.setSubjectTranslateY(SizeConstants.TRANSLATE_MOVE);
+                case DOWN -> subjectController.setSubjectTranslateY(-SizeConstants.TRANSLATE_MOVE);
+                case LEFT -> subjectController.setSubjectTranslateX(SizeConstants.TRANSLATE_MOVE);
+                case RIGHT -> subjectController.setSubjectTranslateX(-SizeConstants.TRANSLATE_MOVE);
             }
         });
 
@@ -319,6 +318,7 @@ public class MindMap extends TabPane {
                         location.setSubjectTranslateX(subject.getTranslateX() + mindMapMaxX - nodeMaxX);
                     }
                 }
+
                 double mindMapMinY = mindMapCoords.getY() + ((StackPane) lookup(".tab-header-area")).getHeight() + NodeConstants.SELECTED_NODE_BORDER_WIDTH;
                 if (nodeMinY < mindMapMinY) {
                     location.setSubjectTranslateY(subject.getTranslateY() + mindMapMinY - nodeMinY);

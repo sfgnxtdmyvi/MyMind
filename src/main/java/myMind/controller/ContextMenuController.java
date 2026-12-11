@@ -24,9 +24,9 @@ public class ContextMenuController {
     @FXML
     private void onShowing() {
         MapNode selectedNode = subjectController.getSelectedNode();
-        List<MapNode> children = selectedNode.getChildren(selectedNode.getPos());
+        List<MapNode> children = selectedNode.getChildren1();
         Label label = (Label) collapseOrExpandItem.getGraphic();
-        if (children.isEmpty() || children.get(0).isVisible()) {
+        if (children.isEmpty() || children.getFirst().isVisible()) {
             label.setText("收起 ▲");
             label.getTooltip().setText("Alt + -");
             collapseOrExpandItem.setUserData("collapse");

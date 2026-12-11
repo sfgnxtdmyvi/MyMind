@@ -56,6 +56,7 @@ public class SubjectController {
     public SubjectController(MapNode node, long id, Runnable onSelect) {
         subject = new Subject(id);
         rootNode = node;
+        rootNode.setChildren2(new ArrayList<>());
         rootNode.getStyleClass().add("root-node");
         addNode(node, false);
         selectedNode = rootNode;
@@ -70,12 +71,8 @@ public class SubjectController {
      * 有子节点：往子节点一侧插入
      */
     public void insert() {
-        if (selectedNode == null) {
-            return;
-        }
-
-        byte pos = selectedNode.getPos();
-        List<MapNode> children = selectedNode.getChildren(pos);
+        byte pos = selectedNode.getPos() == PosConstants.MIDDLE ? PosConstants.RIGHT : selectedNode.getPos();
+        List<MapNode> children = selectedNode.getChildren1();
         MapNode insertNode;
         // y 轴 + 高度的一半 = selectedNode 的中间，- 新增节点高度的一半 = 新增节点的 y轴
         double y = selectedNode.getLayoutY() + (selectedNode.getHeight() - NodeConstants.MIN_NODE_HEIGHT) / 2.0;
@@ -83,8 +80,8 @@ public class SubjectController {
             if (selectedNode == rootNode) {
                 return;
             }
-            MapNode parentNode = selectedNode.getParentNode();
 
+            MapNode parentNode = selectedNode.getParentNode();
             //以选中文本作为新节点的内容
             StyleClassedTextArea selectedTextArea = selectedNode.getTextArea();
             IndexRange selection = selectedTextArea.getSelection();
@@ -115,7 +112,7 @@ public class SubjectController {
 
         addNode(insertNode, true);
         adjustAsync(insertNode, () -> {
-            adjustChildrenX(insertNode, pos);
+            adjustChildrenX(insertNode, pos, insertNode.getChildren1());
             refreshLines(pos);
             insertNode.addSizeListener();
         });
@@ -123,24 +120,28 @@ public class SubjectController {
     }
 
     public void addChild(byte pos) {
-        if (isNotValidPos(pos)) {
+        if (selectedNode != rootNode && selectedNode.getPos() != pos) {
             return;
+        }
+
+        if (!selectedNode.getChildren(pos).isEmpty()) {
+            setSubjectTranslateY(NodeConstants.TRANSLATE);
         }
 
         MapNode childNode = new MapNode(pos, calculateChildX(selectedNode, pos), 0);
         selectedNode.addChild(childNode, pos);
         addNode(childNode, true);
+
         adjustAsync(childNode, () -> {
             adjustChildrenY(pos);
             refreshLines(pos);
-            adjustTranslateY(childNode);
             childNode.addSizeListener();
         });
         saveLater();
     }
 
     public void addSibling() {
-        if (selectedNode == null || selectedNode == rootNode) {
+        if (selectedNode == rootNode) {
             return;
         }
 
@@ -159,53 +160,8 @@ public class SubjectController {
         adjustAsync(siblingNode, () -> {
             adjustChildrenY(pos);
             refreshLines(pos);
-            adjustTranslateY(siblingNode);
             siblingNode.addSizeListener();
-        });
-        saveLater();
-    }
-
-    /**
-     * 批量添加子节点，并选中第一个节点
-     */
-    public void batchAddChild(byte pos) {
-        if (isNotValidPos(pos)) {
-            return;
-        }
-
-        int index = selectedNode.getChildren(pos).size() - 1;
-        batchAddNode(selectedNode, pos, index);
-    }
-
-    public void batchAddSibling() {
-        if (selectedNode == null || selectedNode == rootNode) {
-            return;
-        }
-
-        MapNode parentNode = selectedNode.getParentNode();
-        byte pos = selectedNode.getPos();
-        int index = parentNode.getChildren(pos).indexOf(selectedNode);
-        batchAddNode(parentNode, pos, index);
-    }
-
-    private void batchAddNode(MapNode parentNode, byte pos, int index) {
-        List<MapNode> nodeList = new ArrayList<>(5);
-        double x = calculateChildX(parentNode, pos);
-
-        for (int i = 1; i <= 5; i++) {
-            MapNode node = new MapNode(pos, x, 0);
-            parentNode.addChildAt(index + i, node, pos);
-            addNode(node, false);
-            nodeList.add(node);
-        }
-        setSelectedNode(nodeList.get(0), true);
-
-        MapNode lastNode = nodeList.get(4);
-        adjustAsync(lastNode, () -> {
-            adjustChildrenY(pos);
-            refreshLines(pos);
-            adjustTranslateY(lastNode);
-            nodeList.forEach(MapNode::addSizeListener);
+            setSubjectTranslateY(NodeConstants.TRANSLATE);
         });
         saveLater();
     }
@@ -254,11 +210,12 @@ public class SubjectController {
                     }
                 }
 
+                // 根节点有两个按钮
                 case ADD_BUTTON_R -> {
                     setSelectedNode(node, true);
                     if (node.getAddButtonR().getText().equals(NodeConstants.EXPAND_R)) {
                         node.getAddButtonR().setText(NodeConstants.ADD);
-                        expand(node, PosConstants.RIGHT);
+                        expand();
                         adjustChildrenY(PosConstants.RIGHT);
                         refreshLines(PosConstants.RIGHT);
                     } else {
@@ -274,7 +231,7 @@ public class SubjectController {
                     setSelectedNode(node, true);
                     if (node.getAddButtonL().getText().equals(NodeConstants.EXPAND_L)) {
                         node.getAddButtonL().setText(NodeConstants.ADD);
-                        expand(node, PosConstants.LEFT);
+                        expand();
                         adjustChildrenY(PosConstants.LEFT);
                         refreshLines(PosConstants.LEFT);
                     } else {
@@ -288,7 +245,7 @@ public class SubjectController {
                 }
 
                 case ADJUST_X -> {
-                    adjustChildrenX(node, pos);
+                    adjustChildrenX(node, pos, node.getChildren(pos));
                     refreshLines(pos);
                 }
                 case ADJUST_Y -> {
@@ -309,10 +266,10 @@ public class SubjectController {
         node.setSetSubjectTranslateX(this::setSubjectTranslateX);
     }
 
-    public void setOnActionChildren(MapNode cloneNode, byte pos) {
-        for (MapNode node : cloneNode.getChildren(pos)) {
+    public void setOnActionChildren(List<MapNode> children) {
+        for (MapNode node : children) {
             setOnAction(node);
-            setOnActionChildren(node, pos);
+            setOnActionChildren(node.getChildren1());
         }
     }
 
@@ -326,60 +283,39 @@ public class SubjectController {
         }
     }
 
-    /**
-     * 不是根节点，且节点的 pos 和传入的 pos 不一致，则非法
-     */
-    private boolean isNotValidPos(byte pos) {
-        return selectedNode == null || (selectedNode.getPos() != PosConstants.MIDDLE && selectedNode.getPos() != pos);
-    }
-
     //———————————————————————————————————————————复制粘贴———————————————————————————————————————————
     public void copy() {
         CloneNodeUtil.setCloneNode(selectedNode.clone());
     }
 
     public void cut() {
-        if (selectedNode == null) {
-            return;
-        }
-
         // 根节点改成复制
         if (selectedNode == rootNode) {
             copy();
             return;
-        } else {
-            CloneNodeUtil.setCloneNode(selectedNode);
         }
 
-        // 删除当前节点
+        CloneNodeUtil.setCloneNode(selectedNode);
+
         byte pos = selectedNode.getPos();
-        if (selectedNode.getParentNode().getChildren(pos).size() != 1) {
-            setSubjectTranslateY(selectedNode.getHeight(pos) * NodeConstants.TRANSLATE_RATE);
-        }
-        deleteChildrenFromSubject(selectedNode, pos);
+        subject.remove(selectedNode.getChildren1());
         deleteNode(selectedNode, pos);
 
         adjustChildrenY(pos);
         refreshLines(pos);
+        setSubjectTranslateY(selectedNode.getNodeHeight() * NodeConstants.TRANSLATE_RATE);
         adjustTranslateY(selectedNode);
         saveLater();
     }
 
     private void pasteChild(MapNode cloneNode, byte pos) {
-        if (selectedNode == null) {
-            return;
-        }
         paste(selectedNode, cloneNode, -1, pos);
     }
 
     /**
      * 粘贴到选中节点的上面
-     *
      */
     public void pasteSibling(MapNode cloneNode, byte pos) {
-        if (selectedNode == null) {
-            return;
-        }
         // 不放回去会丢失 cloneNode
         if (selectedNode == rootNode) {
             CloneNodeUtil.setCloneNode(cloneNode);
@@ -397,14 +333,14 @@ public class SubjectController {
         // selectedNode 与 cloneNode 的 pos 不一致时，需要移动
         if (cloneNode.getPos() != pos) {
             cloneNode.setParentNode(parentNode);
-            cloneNode.transPosAt(index, cloneNode.getPos(), pos);
+            cloneNode.transPos(pos);
         } else {
             parentNode.addChildAt(index, cloneNode, pos);
         }
 
         // 添加事件应在粘贴时，在复制事添加事件是用当前主题添加的，如果粘贴到其他主题则无法使用
         setOnAction(cloneNode);
-        setOnActionChildren(cloneNode, pos);
+        setOnActionChildren(cloneNode.getChildren1());
         subject.addClone(cloneNode);
         setSelectedNode(cloneNode, true);
 
@@ -425,7 +361,7 @@ public class SubjectController {
      *                     false：删除选中节点，子节点成为父节点的子节点
      */
     public void deleteNode(boolean keepChildren) {
-        if (selectedNode == null || selectedNode == rootNode) {
+        if (selectedNode == rootNode) {
             return;
         }
         commandHistory.execute(new DeleteCommand(this, selectedNode, keepChildren));
@@ -435,41 +371,33 @@ public class SubjectController {
      * 删除空白节点
      */
     public void deleteEmpty() {
-        if (selectedNode == null) {
-            return;
-        }
+        byte pos = selectedNode.getPos();
+        deleteEmpty(selectedNode.getChildren1());
+        adjustChildrenY(pos);
+        refreshLines(pos);
 
         // 中间节点要删左右子节点
-        if (selectedNode.getPos() != PosConstants.LEFT) {
-            byte pos = PosConstants.RIGHT;
-            deleteEmpty(selectedNode, pos);
-            adjustChildrenY(pos);
-            refreshLines(pos);
-        }
-        if (selectedNode.getPos() != PosConstants.RIGHT) {
-            byte left = PosConstants.LEFT;
-            deleteEmpty(selectedNode, left);
-            adjustChildrenY(left);
-            refreshLines(left);
+        if (pos == PosConstants.MIDDLE) {
+            deleteEmpty(selectedNode.getChildren2());
+            adjustChildrenY(PosConstants.LEFT);
+            refreshLines(PosConstants.LEFT);
         }
         saveLater();
     }
 
-    private void deleteEmpty(MapNode node, byte pos) {
-        Iterator<MapNode> iterator = node.getChildren(pos).iterator();
+    private void deleteEmpty(List<MapNode> children) {
+        Iterator<MapNode> iterator = children.iterator();
         while (iterator.hasNext()) {
             MapNode childNode = iterator.next();
             if (childNode.getTextArea().getText().isEmpty() && childNode.getImageName() == null) {
                 iterator.remove();
                 childNode.setParentNode(null);
                 subject.remove(childNode);
-                // 空白节点如果有子节点，一并删除
-                // 一个节点有两个引用，父节点和 nodesLayer，两个引用都删除，就会被 GC 掉
-                deleteChildrenFromSubject(childNode, pos);
-                setSubjectTranslateY(childNode.getHeight(pos) * NodeConstants.TRANSLATE_RATE);
+                subject.remove(childNode.getChildren1());
+                setSubjectTranslateY(childNode.getNodeHeight() * NodeConstants.TRANSLATE_RATE);
             } else {
                 // 非空时，递归看子节点是否为空
-                deleteEmpty(childNode, pos);
+                deleteEmpty(children);
             }
         }
     }
@@ -478,73 +406,74 @@ public class SubjectController {
      * 删除节点
      */
     public void deleteNode(MapNode deletedNode, byte pos) {
-        MapNode parent = deletedNode.getParentNode();
-        changeSelectedNode(deletedNode, parent, parent.getChildren(pos));
-        parent.removeChild(deletedNode, pos);
-        subject.remove(deletedNode);
-    }
-
-    /**
-     * 删除 subject 中的子节点
-     *
-     */
-    public void deleteChildrenFromSubject(MapNode parentNode, byte pos) {
-        for (MapNode childNode : parentNode.getChildren(pos)) {
-            subject.remove(childNode);
-            deleteChildrenFromSubject(childNode, pos);
-        }
-    }
-
-    /**
-     * 改变选中节点
-     * 有下一个节点就改成下一个节点，没有就改成上一个
-     * 没有兄弟节点，就改成父节点
-     */
-    private void changeSelectedNode(MapNode toDelete, MapNode parent, List<MapNode> children) {
+        MapNode parentNode = deletedNode.getParentNode();
+        List<MapNode> children = parentNode.getChildren(pos);
+        // 有下一个节点就改成下一个节点，没有就改成上一个
+        // 没有兄弟节点，就改成父节点
         if (children.size() == 1) {
-            setSelectedNode(parent, true);
+            setSelectedNode(parentNode, true);
         } else {
-            int index = children.indexOf(toDelete);
+            int index = children.indexOf(deletedNode);
             if (index != children.size() - 1) {
                 setSelectedNode(children.get(index + 1), true);
             } else {
                 setSelectedNode(children.get(index - 1), true);
             }
         }
+
+        parentNode.removeChild(deletedNode, pos);
+        subject.remove(deletedNode);
     }
 
     //———————————————————————————————————————————收起、展开———————————————————————————————————————————
+
     public void collapse() {
         byte pos = selectedNode.getPos();
         if (pos == PosConstants.RIGHT) {
-            selectedNode.setAddButtonText(NodeConstants.EXPAND_R, pos);
+            selectedNode.setAddButtonText(NodeConstants.EXPAND_R);
         } else {
-            selectedNode.setAddButtonText(NodeConstants.EXPAND_L, pos);
+            selectedNode.setAddButtonText(NodeConstants.EXPAND_L);
         }
-        collapse(selectedNode, pos);
+        collapse(selectedNode.getChildren1());
+
+        if (selectedNode == rootNode) {
+            selectedNode.getAddButtonR().setText(NodeConstants.EXPAND_R);
+            collapse(selectedNode.getChildren2());
+            adjustChildrenY(PosConstants.LEFT);
+            refreshLines(PosConstants.LEFT);
+        }
+
         adjustChildrenY(pos);
         refreshLines(pos);
     }
 
-    private void collapse(MapNode parentNode, byte pos) {
-        for (MapNode childNode : parentNode.getChildren(pos)) {
+    private void collapse(List<MapNode> children) {
+        for (MapNode childNode : children) {
             childNode.setVisible(false);
-            collapse(childNode, pos);
+            collapse(childNode.getChildren1());
         }
     }
 
     public void expand() {
         byte pos = selectedNode.getPos();
-        selectedNode.setAddButtonText(NodeConstants.ADD, pos);
-        expand(selectedNode, pos);
+        selectedNode.setAddButtonText(NodeConstants.ADD);
+        expand(selectedNode.getChildren1());
+
+        if (selectedNode == rootNode) {
+            selectedNode.getAddButtonR().setText(NodeConstants.ADD);
+            expand(selectedNode.getChildren2());
+            adjustChildrenY(PosConstants.LEFT);
+            refreshLines(PosConstants.LEFT);
+        }
+
         adjustChildrenY(pos);
         refreshLines(pos);
     }
 
-    private void expand(MapNode parentNode, byte pos) {
-        for (MapNode childNode : parentNode.getChildren(pos)) {
+    private void expand(List<MapNode> children) {
+        for (MapNode childNode : children) {
             childNode.setVisible(true);
-            expand(childNode, pos);
+            expand(childNode.getChildren1());
         }
     }
 
@@ -552,35 +481,34 @@ public class SubjectController {
      * 收起叶子节点
      */
     public void collapseLeaf() {
-        collapseLeaf(rootNode, NodeConstants.EXPAND_R, PosConstants.RIGHT);
-        collapseLeaf(rootNode, NodeConstants.EXPAND_L, PosConstants.LEFT);
-        toCenter(selectedNode);
+        collapseLeaf(rootNode, NodeConstants.EXPAND_R, rootNode.getChildren1());
+        collapseLeaf(rootNode, NodeConstants.EXPAND_L, rootNode.getChildren2());
+
+        toCenter(rootNode);
         adjustChildrenY();
         refreshLines();
     }
 
-    private void collapseLeaf(MapNode parentNode, String text, byte pos) {
-        for (MapNode childNode : parentNode.getChildren(pos)) {
-            if (childNode.getChildren(pos).isEmpty()) {
-                parentNode.setAddButtonText(text, pos);
+    private void collapseLeaf(MapNode parentNode, String text, List<MapNode> children) {
+        for (MapNode childNode : children) {
+            if (childNode.getChildren1().isEmpty()) {
+                parentNode.setAddButtonText(text);
                 childNode.setVisible(false);
             } else {
-                collapseLeaf(childNode, text, pos);
+                collapseLeaf(childNode, text, childNode.getChildren1());
             }
         }
     }
 
     public void expandLeaf() {
+        rootNode.getAddButtonR().setText(NodeConstants.ADD);
         for (Node node : subject.getNodesLayer().getChildren()) {
             MapNode mapNode = (MapNode) node;
-            if (mapNode.getAddButtonR() != null) {
-                mapNode.getAddButtonR().setText(NodeConstants.ADD);
-            }
-            if (mapNode.getAddButtonL() != null) {
-                mapNode.getAddButtonL().setText(NodeConstants.ADD);
-            }
+            mapNode.setAddButtonText(NodeConstants.ADD);
             mapNode.setVisible(true);
         }
+
+        toCenter(rootNode);
         adjustChildrenY();
         refreshLines();
     }
@@ -635,7 +563,7 @@ public class SubjectController {
         selectedNode.addChild(newNode, pos);
         addNode(newNode, false);
         adjustAsync(newNode, () -> {
-            adjustChildrenX(selectedNode, pos);
+            adjustChildrenX(selectedNode, pos, selectedNode.getChildren(pos));
             adjustChildrenY(pos);
             refreshLines(pos);
             newNode.addSizeListener();
@@ -709,7 +637,7 @@ public class SubjectController {
     }
 
     public void adjustChildrenXY(MapNode node, byte pos) {
-        adjustChildrenX(node, pos);
+        adjustChildrenX(node, pos, node.getChildren(pos));
         adjustChildrenY(pos);
         refreshLines(pos);
     }
@@ -717,8 +645,7 @@ public class SubjectController {
     /**
      * 调整子节点 X 坐标
      */
-    public void adjustChildrenX(MapNode parentNode, byte pos) {
-        List<MapNode> children = parentNode.getChildren(pos);
+    public void adjustChildrenX(MapNode parentNode, byte pos, List<MapNode> children) {
         if (children.isEmpty()) {
             return;
         }
@@ -728,14 +655,14 @@ public class SubjectController {
             double childX = parentNode.getLayoutX() - NodeConstants.GAP_X;
             for (MapNode child : children) {
                 child.setLayoutX(childX - child.getWidth());
-                adjustChildrenX(child, pos);
+                adjustChildrenX(child, pos, child.getChildren1());
             }
         } else {
             // 父节点的 X 坐标 + 父节点的宽度 + 节点间隔
             double childX = calculateChildX(parentNode, pos);
             for (MapNode child : children) {
                 child.setLayoutX(childX);
-                adjustChildrenX(child, pos);
+                adjustChildrenX(child, pos, child.getChildren1());
             }
         }
     }
@@ -747,14 +674,13 @@ public class SubjectController {
 
     // 调整子节点Y坐标
     public void adjustChildrenY(byte pos) {
-        adjustChildrenY(rootNode, null, pos);
+        adjustChildrenY(rootNode, null, rootNode.getChildren(pos));
     }
 
     /**
      * 子节点以父节点为中心，依次排列
      */
-    private void adjustChildrenY(MapNode parentNode, Double y, byte pos) {
-        List<MapNode> children = parentNode.getChildren(pos);
+    private void adjustChildrenY(MapNode parentNode, Double y, List<MapNode> children) {
         if (children.isEmpty()) {
             return;
         }
@@ -762,7 +688,7 @@ public class SubjectController {
         // 递归时，y 不为空，以传入的 y 为第一个子节点的 Y 坐标
         double childY;
         if (y == null) {
-            double totalHeight = parentNode.getChildrenHeight(pos);
+            double totalHeight = parentNode.getChildrenHeight(children);
             double parentMidY = parentNode.getLayoutY() + parentNode.getHeight() / 2.0;
             childY = parentMidY - totalHeight / 2.0;
         } else {
@@ -773,8 +699,8 @@ public class SubjectController {
             if (!childNode.isVisible()) {
                 continue;
             }
-            List<MapNode> childrenOfChild = childNode.getChildren(pos);
 
+            List<MapNode> childrenOfChild = childNode.getChildren1();
             double selfHeight = childNode.getHeight();
             if (childrenOfChild.isEmpty()) {
                 childNode.setLayoutY(childY);
@@ -782,17 +708,18 @@ public class SubjectController {
                 childY += selfHeight + NodeConstants.GAP_Y;
             } else {
                 // 当前节点的高度 < 子节点的总高度
-                if (selfHeight < childNode.getChildrenHeight(pos)) {
+                if (selfHeight < childNode.getChildrenHeight(childrenOfChild)) {
                     // 先调整子节点们的位置，再让当前节点在子节点的中间
-                    adjustChildrenY(childNode, childY, pos);
-                    childNode.setLayoutY((childNode.getFirstY(pos) + childNode.getLastY(pos) - selfHeight) / 2.0);
+                    adjustChildrenY(childNode, childY, childrenOfChild);
+                    double lastY = childNode.getLastY();
+                    childNode.setLayoutY((childNode.getFirstY() + lastY - selfHeight) / 2.0);
                     // 最后一个子节点的底部 + 间距
-                    childY = childNode.getLastY(pos) + NodeConstants.GAP_Y;
+                    childY = lastY + NodeConstants.GAP_Y;
                 } else {
                     childNode.setLayoutY(childY);
                     // 当前 Y + 当前节点高度 + 间距
                     childY += selfHeight + NodeConstants.GAP_Y;
-                    adjustChildrenY(childNode, null, pos);
+                    adjustChildrenY(childNode, null, childrenOfChild);
                 }
             }
         }
@@ -828,8 +755,8 @@ public class SubjectController {
         if (mapNodeY < mindMapPoint.getY()) {
             setSubjectTranslateY(mindMapPoint.getY() - mapNodeY);
         } else if (mapNode.getScene().getHeight() < mapNodeY + mapNode.getHeight()) {
-            double dy = mapNodeY + mapNode.getHeight() - mapNode.getScene().getHeight();
-            setSubjectTranslateY(-dy);
+            double dy = mapNode.getScene().getHeight() - mapNodeY + mapNode.getHeight();
+            setSubjectTranslateY(dy);
         }
     }
 
@@ -839,8 +766,8 @@ public class SubjectController {
         if (mapNodeX < 0) {
             setSubjectTranslateX(-mapNodeX);
         } else if (mapNode.getScene().getWidth() < mapNodeX + mapNode.getWidth()) {
-            double dx = mapNodeX + mapNode.getWidth() - mapNode.getScene().getWidth();
-            setSubjectTranslateX(-dx);
+            double dx = mapNode.getScene().getWidth() - mapNodeX + mapNode.getWidth();
+            setSubjectTranslateX(dx);
         }
     }
 
@@ -877,34 +804,36 @@ public class SubjectController {
     public void refreshLines(byte pos) {
         subject.clearLine(pos);
         // 根节点的子结点：颜色根据索引从 LineColorConstants 获取
-        refreshLines(rootNode, LineColorConstants::getColor, pos);
+        refreshLines(rootNode, LineColorConstants::getColor, rootNode.getChildren(pos));
     }
 
-    private void refreshLines(MapNode parentNode, Function<Integer, Paint> paintSupplier, byte pos) {
-        List<MapNode> children = parentNode.getChildren(pos);
+    private void refreshLines(MapNode parentNode, Function<Integer, Paint> paintSupplier, List<MapNode> children) {
         int size = children.size();
         if (size == 0) {
-            return;
-        }
-        // 收起的节点不绘制
-        if (!children.getFirst().isVisible()) {
             return;
         }
 
         double parentMidY = parentNode.getMidY();
         for (int i = 0; i < size; i++) {
             MapNode childNode = children.get(i);
+            // 收起的节点不绘制
+            if (!childNode.isVisible()) {
+                continue;
+            }
+
             Paint color = paintSupplier.apply(i);
             double childMidY = childNode.getMidY();
+            byte pos = childNode.getPos();
             QuadCurve curve = getQuadCurve(
-                    parentNode.getStartX(getOffset(Math.abs(childMidY - parentMidY))), parentMidY,
+                    // 线的起点由子节点的方位决定，避免根节点的左子节点的线在相反方向
+                    parentNode.getStartX(getOffset(Math.abs(childMidY - parentMidY)), pos), parentMidY,
                     childNode.getEndX(), childMidY,
                     color
             );
             subject.addLine(curve, pos);
 
             // 非根节点的子结点：使用同一个颜色
-            refreshLines(childNode, _ -> color, pos);
+            refreshLines(childNode, _ -> color, childNode.getChildren1());
         }
     }
 
@@ -948,26 +877,21 @@ public class SubjectController {
     public void moveRight() {
         // 左边节点 -> 父节点
         // 根、右边节点 -> 中间的右子节点
-        if (selectedNode.getPos() == PosConstants.LEFT) {
-            setSelectedNode(selectedNode.getParentNode(), true);
-            adjustTranslateX(selectedNode);
-        } else {
-            List<MapNode> children = selectedNode.getChildrenR();
-            if (!children.isEmpty()) {
-                setSelectedNode(children.get(children.size() / 2), true);
-                adjustTranslateX(selectedNode);
-            }
-        }
+        move(PosConstants.LEFT, PosConstants.RIGHT);
     }
 
     public void moveLeft() {
         // 父节点 <- 右边节点
         // 中间的左子节点 <- 左边、根节点
-        if (selectedNode.getPos() == PosConstants.RIGHT) {
+        move(PosConstants.RIGHT, PosConstants.LEFT);
+    }
+
+    private void move(byte pos, byte tarDir) {
+        if (selectedNode.getPos() == pos) {
             setSelectedNode(selectedNode.getParentNode(), true);
             adjustTranslateX(selectedNode);
         } else {
-            List<MapNode> children = selectedNode.getChildrenL();
+            List<MapNode> children = selectedNode.getChildren(tarDir);
             if (!children.isEmpty()) {
                 setSelectedNode(children.get(children.size() / 2), true);
                 adjustTranslateX(selectedNode);
@@ -1026,7 +950,7 @@ public class SubjectController {
             MapNode brother = childrenOfAncestor.get(index + dir);
             // 深入祖先的兄弟的子树，上移取最后一个孩子，下移取第一个孩子
             while (depth != 0) {
-                List<MapNode> childrenOfBrother = brother.getChildren(pos);
+                List<MapNode> childrenOfBrother = brother.getChildren1();
                 if (childrenOfBrother.isEmpty()) {
                     break;
                 }
@@ -1066,7 +990,7 @@ public class SubjectController {
         children.remove(index);
         children.add(targetIndex, selectedNode);
 
-        adjustChildrenY(parentNode, null, pos);
+        adjustChildrenY(parentNode, null, children);
         refreshLines(pos);
         saveLater();
     }

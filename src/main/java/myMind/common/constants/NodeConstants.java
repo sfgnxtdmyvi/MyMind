@@ -15,7 +15,8 @@ public class NodeConstants {
     public static final double GAP_Y = MIN_NODE_WIDTH / 5;
     public static final double ADD_LEFT_NODE_GAP_X = GAP_X + MIN_NODE_WIDTH;
 
-    public static final double TRANSLATE_RATE = 0.7453;
+    public static final double TRANSLATE_RATE = 0.5;
+    public static final double TRANSLATE = -(51.42857142857143 + GAP_Y) * TRANSLATE_RATE;
 
     // 拖拽缩放
     public static final double RESIZE_THRESHOLD = 10.0;

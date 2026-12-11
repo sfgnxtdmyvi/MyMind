@@ -84,7 +84,7 @@ public class TemplateController {
             for (Template template : templates) {
                 MapNode mapNode = template.getMapNode();
                 JSONObject parentJson = IOUtil.saveNode(mapNode);
-                IOUtil.saveChildren(parentJson, mapNode.getChildrenR(), IOConstants.CHILDREN, PosConstants.RIGHT);
+                IOUtil.saveChildren(parentJson, mapNode.getChildren1(), IOConstants.CHILDREN, PosConstants.RIGHT);
                 parentJson.put(TemplateConstants.PREVIEW, template.getPreview());
                 parentJson.put(TemplateConstants.RATIO, template.getRatio());
                 toSaveJson.put(template.getName(), parentJson);
@@ -166,9 +166,8 @@ public class TemplateController {
         MapNode cloneNode = mapNode.clone();
         if (cloneNode.getPos() == PosConstants.LEFT) {
             cloneNode.setPos(PosConstants.RIGHT);
-            cloneNode.setChildrenR(new ArrayList<>());
-            for (MapNode child : cloneNode.getChildren(PosConstants.LEFT)) {
-                child.transPosAt(-1, PosConstants.LEFT, PosConstants.RIGHT);
+            for (MapNode child : cloneNode.getChildren1()) {
+                child.setPos(PosConstants.RIGHT);
             }
         }
 
@@ -192,11 +191,10 @@ public class TemplateController {
         Scene scene = new Scene(pane);
         scene.getStylesheets().addAll(StyleSheetConstants.SNAPSHOT);
 
-        byte pos = mapNode.getPos();
         subjectController.setOnAction(mapNode);
-        subjectController.setOnActionChildren(mapNode, pos);
-        subjectController.adjustChildrenXY(mapNode, pos);
-        subjectController.refreshLines(pos);
+        subjectController.setOnActionChildren(mapNode.getChildren1());
+        subjectController.adjustChildrenXY(mapNode, PosConstants.RIGHT);
+        subjectController.refreshLines(PosConstants.RIGHT);
 
         WritableImage image = subject.snapshot(buildParams(subject), null);
         BufferedImage bufferedImage = SwingFXUtils.fromFXImage(image, null);

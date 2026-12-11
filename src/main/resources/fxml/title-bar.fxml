@@ -51,11 +51,6 @@
                     <MenuItem onAction="#addChildR" text="添加右子节点" accelerator="Alt+Right"/>
                     <MenuItem onAction="#addChildL" text="添加左子节点" accelerator="Alt+Left"/>
                     <MenuItem onAction="#addSibling" text="添加兄弟节点" accelerator="Alt+Down"/>
-                    <SeparatorMenuItem/>
-
-                    <MenuItem onAction="#batchAddChildR" text="批量添加右子节点" accelerator="Ctrl+Alt+Right"/>
-                    <MenuItem onAction="#batchAddChildL" text="批量添加左子节点" accelerator="Ctrl+Alt+Left"/>
-                    <MenuItem onAction="#batchAddSibling" text="批量添加兄弟节点" accelerator="Ctrl+Alt+Down"/>
                 </Menu>
 
                 <Menu text="设置">

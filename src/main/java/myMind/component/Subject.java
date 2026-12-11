@@ -12,6 +12,8 @@ import myMind.common.constants.PosConstants;
 import myMind.common.constants.SizeConstants;
 import myMind.common.util.MessageUtil;
 
+import java.util.List;
+
 @Data
 public class Subject extends StackPane {
 
@@ -73,7 +75,6 @@ public class Subject extends StackPane {
             } else if (subjectBounds.getMaxX() < parentWidth - translateConstrain) {
                 dx = parentWidth - translateConstrain - subjectBounds.getMaxX();
             }
-
             setTranslateX(getTranslateX() + dx);
         });
 
@@ -118,7 +119,7 @@ public class Subject extends StackPane {
 
     public void addCloneChildren(MapNode cloneNode) {
         ObservableList<Node> observableList = nodesLayer.getChildren();
-        for (MapNode node : cloneNode.getChildren(cloneNode.getPos())) {
+        for (MapNode node : cloneNode.getChildren1()) {
             observableList.add(node);
             addCloneChildren(node);
         }
@@ -126,6 +127,13 @@ public class Subject extends StackPane {
 
     public void remove(MapNode node) {
         nodesLayer.getChildren().remove(node);
+    }
+
+    public void remove(List<MapNode> children) {
+        for (MapNode childNode : children) {
+            remove(childNode);
+            remove(childNode.getChildren1());
+        }
     }
 
     //———————————————————————————————————————————连线———————————————————————————————————————————

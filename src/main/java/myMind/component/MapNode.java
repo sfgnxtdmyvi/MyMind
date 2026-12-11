@@ -52,8 +52,10 @@ public class MapNode extends StackPane {
     // 节点之间的关系
     private byte pos;
     private MapNode parentNode;
-    private List<MapNode> childrenR;
-    private List<MapNode> childrenL;
+    // 非根节点：用 children1 存放子节点
+    // 根节点：用 children1 存放右子节点，children2 存放左子节点
+    private List<MapNode> children1;
+    private List<MapNode> children2;
     private MapNode outgoingReference;
     private List<MapNode> incomingReferences;
 
@@ -95,7 +97,7 @@ public class MapNode extends StackPane {
 
     public MapNode(byte pos, long id, StyleClassedTextArea textArea) {
         this.pos = pos;
-        initChildren();
+        children1 = new ArrayList<>();
         nodeId = id;
 
         this.textArea = textArea;
@@ -119,18 +121,9 @@ public class MapNode extends StackPane {
         addListener();
     }
 
-    private void initChildren() {
-        if (pos != PosConstants.LEFT) {
-            childrenR = new ArrayList<>();
-        }
-        if (pos != PosConstants.RIGHT) {
-            childrenL = new ArrayList<>();
-        }
-    }
-
     //———————————————————————————————————————————按钮———————————————————————————————————————————
 
-    public void setAddButtonText(String text, byte pos) {
+    public void setAddButtonText(String text) {
         if (pos == PosConstants.RIGHT) {
             addButtonR.setText(text);
         } else {
@@ -409,14 +402,14 @@ public class MapNode extends StackPane {
 
     public void addSizeListener() {
         heightProperty().addListener((_, oldVal, newVal) -> {
-            setSubjectTranslateY.accept(-(newVal.doubleValue() - oldVal.doubleValue()) * 0.5);
+            setSubjectTranslateY.accept((oldVal.doubleValue() - newVal.doubleValue()) * NodeConstants.TRANSLATE_RATE);
             onAction.accept(NodeEvent.ADJUST_Y);
         });
 
         widthProperty().addListener((_, oldVal, newVal) -> {
             double newWidth = newVal.doubleValue();
             if (pos == PosConstants.LEFT) {
-                setLayoutX(getLayoutX() - (newWidth - oldVal.doubleValue()));
+                setLayoutX(getLayoutX() + oldVal.doubleValue() - newWidth);
             }
 
             Point2D nodeCoords = localToScene(0, 0);
@@ -453,22 +446,12 @@ public class MapNode extends StackPane {
 
     //—————————————————————————————————————————删—————————————————————————————————————————
 
-    /**
-     * 在子节点 List 中删除 child，设置 child 的 parentNode 为 null
-     */
     public void removeChild(MapNode child, byte pos) {
         removeChild(child, null, pos);
     }
 
-    /**
-     * 在子节点 List 中删除 child，设置 child 的 parentNode
-     */
     public void removeChild(MapNode child, MapNode parentNode, byte pos) {
-        if (pos == PosConstants.RIGHT) {
-            childrenR.remove(child);
-        } else {
-            childrenL.remove(child);
-        }
+        getChildren(pos).remove(child);
         child.setParentNode(parentNode);
     }
 
@@ -492,12 +475,12 @@ public class MapNode extends StackPane {
      * 子节点的总高度
      * 所有子节点的高度 + 间隔
      */
-    public double getChildrenHeight(byte pos) {
+    public double getChildrenHeight(List<MapNode> children) {
         double totalHeight = 0;
         int size = 0;
-        for (MapNode child : getChildren(pos)) {
+        for (MapNode child : children) {
             if (child.isVisible()) {
-                totalHeight += child.getHeight(pos);
+                totalHeight += child.getNodeHeight();
                 size++;
             }
         }
@@ -509,16 +492,16 @@ public class MapNode extends StackPane {
      * 节点的高度
      * Math.max（当前节点的高度，子节点的总高度）
      */
-    public double getHeight(byte pos) {
+    public double getNodeHeight() {
         // 每个调用的地方都可见，不用判断 isVisible
-        if (getChildren(pos).isEmpty()) {
+        if (children1.isEmpty()) {
             return getHeight();
         }
-        return Math.max(getHeight(), getChildrenHeight(pos));
+        return Math.max(getHeight(), getChildrenHeight(children1));
     }
 
-    public double getFirstY(byte pos) {
-        List<MapNode> children = getChildren(pos);
+    public double getFirstY() {
+        List<MapNode> children = getChildren1();
         // 找到第一个可见的子节点
         MapNode fistNode = children.getFirst();
         for (int i = 1; i < children.size() && !fistNode.isVisible(); i++) {
@@ -529,17 +512,17 @@ public class MapNode extends StackPane {
         if (!fistNode.isVisible()) {
             return Integer.MAX_VALUE;
         }
-        if (!fistNode.getChildren(pos).isEmpty()) {
+        if (!fistNode.getChildren1().isEmpty()) {
             // 当前节点可能比子节节点的总高度更高
-            return Math.min(fistNode.getLayoutY(), fistNode.getFirstY(pos));
+            return Math.min(fistNode.getLayoutY(), fistNode.getFirstY());
         } else {
             return fistNode.getLayoutY();
         }
     }
 
-    public double getLastY(byte pos) {
-        MapNode lastNode = getLastChild(pos);
-        List<MapNode> children = getChildren(pos);
+    public double getLastY() {
+        MapNode lastNode = getLastChild();
+        List<MapNode> children = getChildren1();
         for (int i = children.size() - 2; i >= 0 && !lastNode.isVisible(); i--) {
             lastNode = children.get(i);
         }
@@ -547,8 +530,8 @@ public class MapNode extends StackPane {
         if (!lastNode.isVisible()) {
             return Integer.MIN_VALUE;
         }
-        if (!lastNode.getChildren(pos).isEmpty()) {
-            return Math.max(selfEndY, lastNode.getLastY(pos));
+        if (!lastNode.getChildren1().isEmpty()) {
+            return Math.max(selfEndY, lastNode.getLastY());
         } else {
             return selfEndY;
         }
@@ -558,7 +541,7 @@ public class MapNode extends StackPane {
         return getLayoutY() + getHeight() / 2;
     }
 
-    public double getStartX(double offset) {
+    public double getStartX(double offset, byte pos) {
         if (pos == PosConstants.LEFT) {
             return getLayoutX() + offset;
         } else {
@@ -583,16 +566,15 @@ public class MapNode extends StackPane {
     //———————————————————————————————————————————节点———————————————————————————————————————————
 
     public List<MapNode> getChildren(byte pos) {
-        if (pos == PosConstants.LEFT) {
-            return childrenL;
+        if (this.pos == PosConstants.MIDDLE) {
+            return pos == PosConstants.LEFT ? children2 : children1;
         } else {
-            return childrenR;
+            return children1;
         }
     }
 
-    public MapNode getLastChild(byte pos) {
-        List<MapNode> children = getChildren(pos);
-        return children.getLast();
+    public MapNode getLastChild() {
+        return children1.getLast();
     }
 
     @Override
@@ -607,7 +589,7 @@ public class MapNode extends StackPane {
         cloneNode.setHeight(getHeight());
         cloneNode.addSizeListener();
         // 克隆子节点
-        for (MapNode childNode : getChildren(pos)) {
+        for (MapNode childNode : getChildren1()) {
             cloneNode.addChild(childNode.clone(), pos);
         }
 
@@ -616,15 +598,12 @@ public class MapNode extends StackPane {
             cloneNode.removeButton(PosConstants.LEFT);
             cloneNode.addButtonListen(PosConstants.RIGHT);
 
-            // 当克隆节点为子节点时，上面克隆的是左子节点
-            for (MapNode childNode : getChildren(PosConstants.RIGHT)) {
-                cloneNode.addChild(childNode.clone(), PosConstants.RIGHT);
+            // 把左子节点移动到右边
+            for (MapNode childNode : getChildren2()) {
+                MapNode cloneChild = childNode.clone();
+                cloneNode.addChild(cloneChild, PosConstants.RIGHT);
+                cloneChild.transPos(PosConstants.RIGHT);
             }
-            // 把左子节点都移动到右边
-            for (MapNode childNode : cloneNode.getChildren(PosConstants.LEFT)) {
-                childNode.transPosAt(-1, PosConstants.LEFT, PosConstants.RIGHT);
-            }
-            cloneNode.setChildrenL(null);
         }
         return cloneNode;
     }
@@ -653,25 +632,13 @@ public class MapNode extends StackPane {
     }
 
     /**
-     * 改变方向到指定索引
-     *
-     * @param index -1表示添加到最后
+     * 改变方向
      */
-    public void transPosAt(int index, byte srcPos, byte targetPos) {
-        // 父节点粘到选中节点的上面，子节点继续跟着父节点
-        pos = targetPos;
-        initChildren();
-        parentNode.addChildAt(index, this, targetPos);
-        transBtn(targetPos);
-
-        for (MapNode child : getChildren(srcPos)) {
-            child.transPosAt(-1, srcPos, targetPos);
-        }
-
-        if (srcPos == PosConstants.RIGHT) {
-            childrenR = null;
-        } else {
-            childrenL = null;
+    public void transPos(byte pos) {
+        this.pos = pos;
+        transBtn(pos);
+        for (MapNode child : getChildren1()) {
+            child.transPos(pos);
         }
     }
 
@@ -691,7 +658,7 @@ public class MapNode extends StackPane {
     //———————————————————————————————————————————其他———————————————————————————————————————————
 
     public boolean isEmpty() {
-        return childrenR.isEmpty() && childrenL.isEmpty() &&
+        return children1.isEmpty() && children2.isEmpty() &&
                 textArea.getText().isEmpty() && imageName == null;
     }
 

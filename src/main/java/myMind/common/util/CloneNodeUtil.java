@@ -1,18 +1,16 @@
 package myMind.common.util;
 
+import lombok.Setter;
 import myMind.component.MapNode;
 
 public class CloneNodeUtil {
 
-    private static final ThreadLocal<MapNode> nodeHolder = new ThreadLocal<>();
-
-    public static void setCloneNode(MapNode node) {
-        nodeHolder.set(node);
-    }
+    @Setter
+    private static MapNode cloneNode;
 
     public static MapNode getCloneNode() {
-        MapNode mapNode = nodeHolder.get();
-        nodeHolder.remove();
+        MapNode mapNode = cloneNode;
+        cloneNode = null;
         return mapNode;
     }
 

@@ -90,7 +90,7 @@ public class IOUtil {
 
             // 等得到真正的高度
             ObservableList<Node> children = subjectController.getSubject().getNodesLayer().getChildren();
-            MapNode lastNode = (MapNode) children.get(children.size() - 1);
+            MapNode lastNode = (MapNode) children.getLast();
             subjectController.adjustAsync(lastNode, () -> {
                 subjectController.adjustXY();
                 children.forEach((node -> ((MapNode) node).addSizeListener()));
@@ -240,8 +240,8 @@ public class IOUtil {
             MapNode rootNode = subjectController.getRootNode();
 
             JSONObject subjectJson = saveNode(rootNode);
-            saveChildren(subjectJson, rootNode.getChildrenR(), IOConstants.CHILDREN_R, PosConstants.RIGHT);
-            saveChildren(subjectJson, rootNode.getChildrenL(), IOConstants.CHILDREN_L, PosConstants.LEFT);
+            saveChildren(subjectJson, rootNode.getChildren1(), IOConstants.CHILDREN_R, PosConstants.RIGHT);
+            saveChildren(subjectJson, rootNode.getChildren2(), IOConstants.CHILDREN_L, PosConstants.LEFT);
 
             subjects.put(String.valueOf(subjectController.getSubject().getSubjectId()), subjectJson);
         }
@@ -257,7 +257,7 @@ public class IOUtil {
             JSONObject childJson = saveNode(node);
             childrenJson.add(childJson);
 
-            saveChildren(childJson, node.getChildren(pos), IOConstants.CHILDREN, pos);
+            saveChildren(childJson, node.getChildren1(), IOConstants.CHILDREN, pos);
         }
     }
 

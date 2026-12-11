@@ -134,9 +134,6 @@ public class MindMapController {
         contextMenuEventEventHandler = event -> {
             event.consume();
             MapNode selectedNode = mindMap.getSubjectController().getSelectedNode();
-            if (selectedNode == null) {
-                return;
-            }
 
             if (selectedNode.getTextArea().getSelection().getLength() != 0) {
                 // 默认将 content 的左上角放到 (x, y) 处，所以加上偏移，使轮盘居中
