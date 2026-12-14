@@ -18,7 +18,7 @@ import lombok.Getter;
 import lombok.Setter;
 import myMind.common.constants.CssStyle;
 import myMind.common.constants.IOConstants;
-import myMind.common.constants.PosConstants;
+import myMind.common.constants.NodeConstants;
 import myMind.common.manager.CssManager;
 import myMind.common.util.IOUtil;
 import myMind.component.MindMap;
@@ -44,7 +44,6 @@ public class TitleBarController {
     private MenuItem collapseOrExpandItem;
 
     private AnchorPane root;
-    private Stage stage;
     private MindMap mindMap;
     private SubjectController subjectController;
 
@@ -126,7 +125,7 @@ public class TitleBarController {
      * 选中第一个主题
      */
     public void selectFirstSubject() {
-        Tab tab = mindMap.getTabs().get(0);
+        Tab tab = mindMap.getTabs().getFirst();
         Subject firstSubject = (Subject) tab.getContent();
         SubjectController subjectController = (SubjectController) tab.getUserData();
         mindMap.setSubjectController(subjectController);
@@ -170,12 +169,12 @@ public class TitleBarController {
 
     @FXML
     private void addChildR() {
-        subjectController.addChild(PosConstants.RIGHT);
+        subjectController.addChild(NodeConstants.RIGHT);
     }
 
     @FXML
     private void addChildL() {
-        subjectController.addChild(PosConstants.LEFT);
+        subjectController.addChild(NodeConstants.LEFT);
     }
 
     @FXML
@@ -184,6 +183,7 @@ public class TitleBarController {
     }
 
     //—————————————————————————————————————————样式—————————————————————————————————————————
+
     @FXML
     public void change() {
         if (root.getStyle().isEmpty()) {
@@ -222,7 +222,6 @@ public class TitleBarController {
         title.textProperty().unbind();
         titleProperty().unbind();
 
-        this.stage = null;
         this.root = null;
         this.mindMap = null;
         this.subjectController = null;

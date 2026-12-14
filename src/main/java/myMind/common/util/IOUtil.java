@@ -11,7 +11,7 @@ import javafx.stage.Stage;
 import lombok.Getter;
 import myMind.common.constants.ConfigConstants;
 import myMind.common.constants.IOConstants;
-import myMind.common.constants.PosConstants;
+import myMind.common.constants.NodeConstants;
 import myMind.common.manager.ReferenceManager;
 import myMind.component.MapNode;
 import myMind.component.MindMap;
@@ -80,13 +80,13 @@ public class IOUtil {
         // 加载主题
         for (String key : json.keySet()) {
             JSONObject subject = (JSONObject) json.get(key);
-            MapNode rootNode = buildNode(subject, PosConstants.MIDDLE);
+            MapNode rootNode = buildNode(subject, NodeConstants.MIDDLE);
             mindMap.addSubject(rootNode, Long.parseLong(key));
             SubjectController subjectController = mindMap.getSubjectController();
 
             // 加载子节点
-            loadChild(subject.getJSONArray(IOConstants.CHILDREN_R), rootNode, subjectController, PosConstants.RIGHT);
-            loadChild(subject.getJSONArray(IOConstants.CHILDREN_L), rootNode, subjectController, PosConstants.LEFT);
+            loadChildren(subject.getJSONArray(IOConstants.CHILDREN_R), rootNode, subjectController, NodeConstants.RIGHT);
+            loadChildren(subject.getJSONArray(IOConstants.CHILDREN_L), rootNode, subjectController, NodeConstants.LEFT);
 
             // 等得到真正的高度
             ObservableList<Node> children = subjectController.getSubject().getNodesLayer().getChildren();
@@ -103,7 +103,7 @@ public class IOUtil {
         addRecentFile(file);
     }
 
-    private static void loadChild(JSONArray childrenJsonArray, MapNode parentNode, SubjectController subjectController, byte pos) {
+    private static void loadChildren(JSONArray childrenJsonArray, MapNode parentNode, SubjectController subjectController, byte pos) {
         if (childrenJsonArray == null) {
             return;
         }
@@ -114,21 +114,22 @@ public class IOUtil {
             parentNode.addChild(node, pos);
             subjectController.addNode(node, false);
 
-            loadChild(childrenJson.getJSONArray(IOConstants.CHILDREN), node, subjectController, pos);
+            loadChildren(childrenJson.getJSONArray(IOConstants.CHILDREN), node, subjectController, pos);
         }
     }
 
-    public static void loadChild(JSONArray childrenJsonArray, MapNode parentNode, byte pos) {
+    public static void loadChildren(JSONArray childrenJsonArray, MapNode parentNode) {
         if (childrenJsonArray == null) {
             return;
         }
 
         for (Object o : childrenJsonArray) {
-            JSONObject childrenJson = (JSONObject) o;
-            MapNode node = buildNode(childrenJson, pos);
-            parentNode.addChild(node, pos);
+            JSONObject childJson = (JSONObject) o;
+            MapNode childNode = buildNode(childJson, NodeConstants.RIGHT);
+            childNode.setRegionHeight(childJson.getDoubleValue(IOConstants.HEIGHT));
+            parentNode.addChild(childNode, NodeConstants.RIGHT);
 
-            loadChild(childrenJson.getJSONArray(IOConstants.CHILDREN), node, pos);
+            loadChildren(childJson.getJSONArray(IOConstants.CHILDREN), childNode);
         }
     }
 
@@ -240,24 +241,25 @@ public class IOUtil {
             MapNode rootNode = subjectController.getRootNode();
 
             JSONObject subjectJson = saveNode(rootNode);
-            saveChildren(subjectJson, rootNode.getChildren1(), IOConstants.CHILDREN_R, PosConstants.RIGHT);
-            saveChildren(subjectJson, rootNode.getChildren2(), IOConstants.CHILDREN_L, PosConstants.LEFT);
+            saveChildren(subjectJson, rootNode.getChildren1(), IOConstants.CHILDREN_R);
+            saveChildren(subjectJson, rootNode.getChildren2(), IOConstants.CHILDREN_L);
 
             subjects.put(String.valueOf(subjectController.getSubject().getSubjectId()), subjectJson);
         }
         return subjects;
     }
 
-    public static void saveChildren(JSONObject parentJson, List<MapNode> children, String key, byte pos) {
-        if (children == null || children.isEmpty()) {
+    public static void saveChildren(JSONObject parentJson, List<MapNode> children, String key) {
+        if (children.isEmpty()) {
             return;
         }
         JSONArray childrenJson = parentJson.putArray(key);
-        for (MapNode node : children) {
-            JSONObject childJson = saveNode(node);
+        for (MapNode childNode : children) {
+            JSONObject childJson = saveNode(childNode);
+            childJson.put(IOConstants.HEIGHT, childNode.getHeight());
             childrenJson.add(childJson);
 
-            saveChildren(childJson, node.getChildren1(), IOConstants.CHILDREN, pos);
+            saveChildren(childJson, childNode.getChildren1(), IOConstants.CHILDREN);
         }
     }
 

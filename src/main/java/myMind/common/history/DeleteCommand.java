@@ -34,10 +34,11 @@ public class DeleteCommand implements Command {
         this.index = childrenOfParent.indexOf(deletedNode);
         if (childrenOfParent.size() != 1) {
             // 最后一个节点会切换到上一个节点，要上移，反之则下移
+            double translateY = (this.deletedNode.getNodeHeight() + NodeConstants.GAP_Y) * NodeConstants.TRANSLATE_RATE;
             if (index == childrenOfParent.size() - 1) {
-                translateY = (this.deletedNode.getNodeHeight() + NodeConstants.GAP_Y) * NodeConstants.TRANSLATE_RATE;
+                this.translateY = translateY;
             } else {
-                translateY = -(this.deletedNode.getNodeHeight() + NodeConstants.GAP_Y) * NodeConstants.TRANSLATE_RATE;
+                this.translateY = -translateY;
             }
         }
     }

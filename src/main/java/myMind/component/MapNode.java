@@ -20,7 +20,6 @@ import lombok.EqualsAndHashCode;
 import myMind.common.constants.ConfigConstants;
 import myMind.common.constants.NodeConstants;
 import myMind.common.constants.NodeEvent;
-import myMind.common.constants.PosConstants;
 import myMind.common.util.IOUtil;
 import myMind.common.util.IdGenerator;
 import myMind.common.util.MessageUtil;
@@ -109,11 +108,11 @@ public class MapNode extends StackPane {
         getChildren().add(contentBox);
 
         // 中间节点会添加两个按钮
-        if (pos != PosConstants.LEFT) {
-            addButton(PosConstants.RIGHT);
+        if (pos != NodeConstants.LEFT) {
+            addButton(NodeConstants.RIGHT);
         }
-        if (pos != PosConstants.RIGHT) {
-            addButton(PosConstants.LEFT);
+        if (pos != NodeConstants.RIGHT) {
+            addButton(NodeConstants.LEFT);
         }
 
         getStyleClass().add("node");
@@ -124,7 +123,7 @@ public class MapNode extends StackPane {
     //———————————————————————————————————————————按钮———————————————————————————————————————————
 
     public void setAddButtonText(String text) {
-        if (pos == PosConstants.RIGHT) {
+        if (pos == NodeConstants.RIGHT) {
             addButtonR.setText(text);
         } else {
             addButtonL.setText(text);
@@ -132,7 +131,7 @@ public class MapNode extends StackPane {
     }
 
     public void addButton(byte pos) {
-        if (pos == PosConstants.RIGHT) {
+        if (pos == NodeConstants.RIGHT) {
             addButtonR = new Button(NodeConstants.ADD);
             addButtonR.getStyleClass().addAll("add-button", "add-button-r");
             addButtonR.setVisible(false);
@@ -148,7 +147,7 @@ public class MapNode extends StackPane {
     }
 
     public void removeButton(byte pos) {
-        if (pos == PosConstants.RIGHT) {
+        if (pos == NodeConstants.RIGHT) {
             getChildren().remove(addButtonR);
             addButtonR.setOnAction(null);
             addButtonR = null;
@@ -163,10 +162,10 @@ public class MapNode extends StackPane {
      * 移动按钮
      */
     public void transBtn(byte pos) {
-        if (pos == PosConstants.RIGHT) {
-            removeButton(PosConstants.LEFT);
+        if (pos == NodeConstants.RIGHT) {
+            removeButton(NodeConstants.LEFT);
         } else {
-            removeButton(PosConstants.RIGHT);
+            removeButton(NodeConstants.RIGHT);
         }
         addButton(pos);
         addButtonListen(pos);
@@ -275,7 +274,7 @@ public class MapNode extends StackPane {
      */
     private void addButtonListen() {
         // 鼠标移入左右中心点时，显示添加按钮
-        if (pos == PosConstants.MIDDLE) {
+        if (pos == NodeConstants.MIDDLE) {
             setOnMouseMoved(e -> {
                 double midHeight = getBoundsInLocal().getHeight() / 2;
                 double y = e.getY();
@@ -302,7 +301,7 @@ public class MapNode extends StackPane {
     }
 
     public void addButtonListen(byte pos) {
-        if (pos == PosConstants.RIGHT) {
+        if (pos == NodeConstants.RIGHT) {
             setOnMouseMoved(e -> {
                 double midHeight = getBoundsInLocal().getHeight() / 2;
                 double y = e.getY();
@@ -408,7 +407,7 @@ public class MapNode extends StackPane {
 
         widthProperty().addListener((_, oldVal, newVal) -> {
             double newWidth = newVal.doubleValue();
-            if (pos == PosConstants.LEFT) {
+            if (pos == NodeConstants.LEFT) {
                 setLayoutX(getLayoutX() + oldVal.doubleValue() - newWidth);
             }
 
@@ -469,7 +468,7 @@ public class MapNode extends StackPane {
         return Math.max(height, NodeConstants.MIN_NODE_HEIGHT);
     }
 
-    //———————————————————————————————————————————位置———————————————————————————————————————————
+    //———————————————————————————————————————————高度———————————————————————————————————————————
 
     /**
      * 子节点的总高度
@@ -499,6 +498,12 @@ public class MapNode extends StackPane {
         }
         return Math.max(getHeight(), getChildrenHeight(children1));
     }
+
+    public void setRegionHeight(double height) {
+        setHeight(height);
+    }
+
+    //———————————————————————————————————————————位置———————————————————————————————————————————
 
     public double getFirstY() {
         List<MapNode> children = getChildren1();
@@ -542,7 +547,8 @@ public class MapNode extends StackPane {
     }
 
     public double getStartX(double offset, byte pos) {
-        if (pos == PosConstants.LEFT) {
+
+        if (pos == NodeConstants.LEFT) {
             return getLayoutX() + offset;
         } else {
             return getLayoutX() + getWidth() - offset;
@@ -556,7 +562,7 @@ public class MapNode extends StackPane {
      * ———————     ———————
      */
     public double getEndX() {
-        if (pos == PosConstants.LEFT) {
+        if (pos == NodeConstants.LEFT) {
             return getLayoutX() + getWidth();
         } else {
             return getLayoutX();
@@ -566,8 +572,8 @@ public class MapNode extends StackPane {
     //———————————————————————————————————————————节点———————————————————————————————————————————
 
     public List<MapNode> getChildren(byte pos) {
-        if (this.pos == PosConstants.MIDDLE) {
-            return pos == PosConstants.LEFT ? children2 : children1;
+        if (this.pos == NodeConstants.MIDDLE) {
+            return pos == NodeConstants.LEFT ? children2 : children1;
         } else {
             return children1;
         }
@@ -593,16 +599,16 @@ public class MapNode extends StackPane {
             cloneNode.addChild(childNode.clone(), pos);
         }
 
-        if (pos == PosConstants.MIDDLE) {
-            cloneNode.setPos(PosConstants.RIGHT);
-            cloneNode.removeButton(PosConstants.LEFT);
-            cloneNode.addButtonListen(PosConstants.RIGHT);
+        if (pos == NodeConstants.MIDDLE) {
+            cloneNode.setPos(NodeConstants.RIGHT);
+            cloneNode.removeButton(NodeConstants.LEFT);
+            cloneNode.addButtonListen(NodeConstants.RIGHT);
 
             // 把左子节点移动到右边
             for (MapNode childNode : getChildren2()) {
                 MapNode cloneChild = childNode.clone();
-                cloneNode.addChild(cloneChild, PosConstants.RIGHT);
-                cloneChild.transPos(PosConstants.RIGHT);
+                cloneNode.addChild(cloneChild, NodeConstants.RIGHT);
+                cloneChild.transPos(NodeConstants.RIGHT);
             }
         }
         return cloneNode;

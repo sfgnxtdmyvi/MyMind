@@ -31,7 +31,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import myMind.common.constants.ConfigConstants;
 import myMind.common.constants.IOConstants;
-import myMind.common.constants.PosConstants;
+import myMind.common.constants.NodeConstants;
 import myMind.common.constants.StyleSheetConstants;
 import myMind.common.constants.TemplateConstants;
 import myMind.common.pojo.Template;
@@ -60,8 +60,10 @@ public class TemplateController {
         JSONObject templateJson = IOUtil.readJson(file);
         for (Map.Entry<String, Object> entry : templateJson.entrySet()) {
             JSONObject jsonObject = (JSONObject) entry.getValue();
-            MapNode parentNode = IOUtil.buildNode(jsonObject, PosConstants.RIGHT);
-            IOUtil.loadChild(jsonObject.getJSONArray(IOConstants.CHILDREN), parentNode, PosConstants.RIGHT);
+            MapNode parentNode = IOUtil.buildNode(jsonObject, NodeConstants.RIGHT);
+            parentNode.setRegionHeight(jsonObject.getDoubleValue(IOConstants.HEIGHT));
+            IOUtil.loadChildren(jsonObject.getJSONArray(IOConstants.CHILDREN), parentNode);
+
             Template template = new Template(parentNode,
                     entry.getKey(),
                     jsonObject.getString(TemplateConstants.PREVIEW),
@@ -76,7 +78,7 @@ public class TemplateController {
         refresh();
 
         // 当唯一数据源变动时，更新所有导图
-        templates.addListener((ListChangeListener<Template>) change -> {
+        templates.addListener((ListChangeListener<Template>) _ -> {
             refresh();
 
             // 保存
@@ -84,7 +86,9 @@ public class TemplateController {
             for (Template template : templates) {
                 MapNode mapNode = template.getMapNode();
                 JSONObject parentJson = IOUtil.saveNode(mapNode);
-                IOUtil.saveChildren(parentJson, mapNode.getChildren1(), IOConstants.CHILDREN, PosConstants.RIGHT);
+                parentJson.put(IOConstants.HEIGHT, mapNode.getHeight());
+                IOUtil.saveChildren(parentJson, mapNode.getChildren1(), IOConstants.CHILDREN);
+
                 parentJson.put(TemplateConstants.PREVIEW, template.getPreview());
                 parentJson.put(TemplateConstants.RATIO, template.getRatio());
                 toSaveJson.put(template.getName(), parentJson);
@@ -106,7 +110,7 @@ public class TemplateController {
             int index = i;
             Template template = templates.get(index);
             Menu templateMenu = new Menu(template.getName());
-            templateMenu.setOnAction((event) -> {
+            templateMenu.setOnAction((_) -> {
                 CloneNodeUtil.setCloneNode(template.getMapNode().clone());
                 templatesMenu.hide();
             });
@@ -118,14 +122,14 @@ public class TemplateController {
             Menu previewMenu = buildPreviewMenu(templateMenu, imageUrl, template.getRatio(), index + 1);
 
             MenuItem deleteItem = new MenuItem("删除");
-            deleteItem.setOnAction((event -> {
+            deleteItem.setOnAction((_ -> {
                 templates.remove(index);
                 IOUtil.deleteImage(preview);
                 CloneNodeUtil.setCloneNode(null);
             }));
 
             MenuItem renameItem = new MenuItem("重命名");
-            renameItem.setOnAction((event -> {
+            renameItem.setOnAction((_ -> {
                 renameTemplate(template, index);
                 CloneNodeUtil.setCloneNode(null);
             }));
@@ -137,7 +141,7 @@ public class TemplateController {
 
     private static Menu buildPreviewMenu(Menu templateMenu, String imageUrl, double scale, int i) {
         Menu previewMenu = new Menu("预览");
-        previewMenu.setOnAction(event -> templateMenu.fire());
+        previewMenu.setOnAction(_ -> templateMenu.fire());
 
         ImageView imageView = new ImageView(imageUrl);
         imageView.setScaleX(scale);
@@ -164,14 +168,22 @@ public class TemplateController {
 
     public static void addTemplate(MapNode mapNode) {
         MapNode cloneNode = mapNode.clone();
-        if (cloneNode.getPos() == PosConstants.LEFT) {
-            cloneNode.setPos(PosConstants.RIGHT);
+        if (cloneNode.getPos() == NodeConstants.LEFT) {
+            cloneNode.setPos(NodeConstants.RIGHT);
             for (MapNode child : cloneNode.getChildren1()) {
-                child.setPos(PosConstants.RIGHT);
+                child.setPos(NodeConstants.RIGHT);
             }
         }
 
         Template template = snapshot(cloneNode);
+        // snapshot 会导致 height 不精准
+        cloneNode = mapNode.clone();
+        if (cloneNode.getPos() == NodeConstants.LEFT) {
+            cloneNode.setPos(NodeConstants.RIGHT);
+            for (MapNode child : cloneNode.getChildren1()) {
+                child.setPos(NodeConstants.RIGHT);
+            }
+        }
         template.setMapNode(cloneNode);
         template.setName("模板" + (templates.size() + 1));
         templates.add(template);
@@ -193,8 +205,8 @@ public class TemplateController {
 
         subjectController.setOnAction(mapNode);
         subjectController.setOnActionChildren(mapNode.getChildren1());
-        subjectController.adjustChildrenXY(mapNode, PosConstants.RIGHT);
-        subjectController.refreshLines(PosConstants.RIGHT);
+        subjectController.adjustChildrenXY(mapNode, NodeConstants.RIGHT);
+        subjectController.refreshLines(NodeConstants.RIGHT);
 
         WritableImage image = subject.snapshot(buildParams(subject), null);
         BufferedImage bufferedImage = SwingFXUtils.fromFXImage(image, null);
@@ -246,7 +258,7 @@ public class TemplateController {
         Font font = new Font(15);
         label.setFont(font);
         TextField textField = new TextField(template.getName());
-        textField.textProperty().addListener((obs, oldVal, newVal) -> {
+        textField.textProperty().addListener((_, _, newVal) -> {
             if (newVal.length() > 10) {
                 textField.setText(newVal.substring(0, 10));
                 MessageUtil.showMessage("最长为10个字符");

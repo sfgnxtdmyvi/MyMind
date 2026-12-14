@@ -18,6 +18,10 @@ public class NodeConstants {
     public static final double TRANSLATE_RATE = 0.5;
     public static final double TRANSLATE = -(51.42857142857143 + GAP_Y) * TRANSLATE_RATE;
 
+    public static final byte LEFT = 0;
+    public static final byte RIGHT = 1;
+    public static final byte MIDDLE = 2;
+
     // 拖拽缩放
     public static final double RESIZE_THRESHOLD = 10.0;
     public static final double BUTTON_THRESHOLD = 15.0;

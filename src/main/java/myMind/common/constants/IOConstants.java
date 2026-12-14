@@ -20,6 +20,7 @@ public class IOConstants {
     public static final String IMAGE_NAME = "imageName";
     public static final String IMAGE_WIDTH = "imageWidth";
     public static final String IMAGE_HEIGHT = "imageHeight";
+    public static final String HEIGHT = "height";
 
     public static final String TEXT = "text";
     public static final String STYLES = "styles";

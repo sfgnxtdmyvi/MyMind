@@ -8,7 +8,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.QuadCurve;
 import lombok.Data;
-import myMind.common.constants.PosConstants;
+import myMind.common.constants.NodeConstants;
 import myMind.common.constants.SizeConstants;
 import myMind.common.util.MessageUtil;
 
@@ -139,7 +139,7 @@ public class Subject extends StackPane {
     //———————————————————————————————————————————连线———————————————————————————————————————————
 
     public void addLine(QuadCurve line, byte pos) {
-        if (pos == PosConstants.LEFT) {
+        if (pos == NodeConstants.LEFT) {
             linesLayerL.getChildren().add(line);
         } else {
             linesLayerR.getChildren().add(line);
@@ -147,7 +147,7 @@ public class Subject extends StackPane {
     }
 
     public void clearLine(byte pos) {
-        if (pos == PosConstants.LEFT) {
+        if (pos == NodeConstants.LEFT) {
             linesLayerL.getChildren().clear();
         } else {
             linesLayerR.getChildren().clear();
